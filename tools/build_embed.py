@@ -15,32 +15,8 @@ B='https://www.sacoma.es'
 NATIVE={
  'inicio':('','en-gb','de-de'),
 }
-PAGES={ # clave de pagina -> rutas nativas ES/EN/DE
- 'inicio':('/','/en-gb/start','/de-de/start'),
- 'comprar':('/comprar','/en-gb/buy','/de-de/kauf'),
- 'vender':('/vender','/en-gb/sell','/de-de/verkaufen'),
- 'gastos':('/gastos','/en-gb/costs','/de-de/kosten'),
- 'sobre-nosotros':('/sobre-nosotros','/en-gb/about-us','/de-de/uber-uns'),
- 'testimonios':('/testimonios','/en-gb/testimonials','/de-de/rezensionen'),
- 'servicios':('/servicios','/en-gb/services','/de-de/dienste'),
- 'noticias':('/noticias','/en-gb/news','/de-de/news'),
- 'magazine':('/magazine','/en-gb/magazine','/de-de/magazin'),
- 'herencia':('/herencia','/en-gb/inheritance','/de-de/erben'),
- 'contacto':('/contacto','/en-gb/contactus','/de-de/kontakt'),
-}
-FILES={ # nombre de archivo propio -> (clave, idioma 0/1/2)
- 'inicio-sacoma':('inicio',0),'home-sacoma':('inicio',1),'startseite-sacoma':('inicio',2),
- 'comprar-mallorca-sacoma':('comprar',0),'buy-mallorca-sacoma':('comprar',1),'kaufen-mallorca-sacoma':('comprar',2),
- 'vender-sacoma':('vender',0),'sell-sacoma':('vender',1),'verkaufen-sacoma':('vender',2),
- 'gastos-sacoma':('gastos',0),'costs-sacoma':('gastos',1),'kosten-sacoma':('gastos',2),
- 'sobre-nosotros-sacoma':('sobre-nosotros',0),'about-us-sacoma':('sobre-nosotros',1),'uber-uns-sacoma':('sobre-nosotros',2),
- 'testimonios-sacoma':('testimonios',0),'testimonials-sacoma':('testimonios',1),'kundenstimmen-sacoma':('testimonios',2),
- 'servicios-sacoma':('servicios',0),'services-sacoma':('servicios',1),'dienste-sacoma':('servicios',2),
- 'noticias-sacoma':('noticias',0),'news-sacoma':('noticias',1),'nachrichten-sacoma':('noticias',2),
- 'revista-sacoma':('magazine',0),'magazine-sacoma':('magazine',1),'magazin-sacoma':('magazine',2),
- 'herencia-sacoma':('herencia',0),'inheritance-sacoma':('herencia',1),'erbschaft-sacoma':('herencia',2),
- 'contacto-sacoma':('contacto',0),'contact-sacoma':('contacto',1),'kontakt-sacoma':('contacto',2),
-}
+import mapa
+PAGES=mapa.PAGES; FILES=mapa.FILES
 def lang_of(fname):
     return FILES.get(fname.replace('.html',''),(None,0))[1]
 def build(fname,slug=None,noindex=False):
@@ -51,9 +27,12 @@ def build(fname,slug=None,noindex=False):
     def link(m):
         name=m.group(1); rest=m.group(2) or ''
         k=FILES.get(name)
-        if k: return B+PAGES[k[0]][k[1]]+rest
+        if k:
+            if len(k)==3 and not rest: rest=k[2]
+            r=PAGES[k[0]][k[1]] or '/'
+            return (r if r.startswith('http') else B+r)+rest
         unmapped.add(name+'.html'); return m.group(0)
-    s=re.sub(r'https://www\.sacoma\.es/([a-z0-9-]+-sacoma)\.html((?:#[A-Za-z0-9_-]*)?)',link,s)
+    s=re.sub(r'https://www\.sacoma\.es/([a-z0-9-]+)\.html((?:#[A-Za-z0-9_-]*)?)',link,s)
     # imagenes propias -> data URI
     def img(m):
         f=m.group(1)+'.webp'; p=os.path.join(SITE,f)
