@@ -44,3 +44,6 @@ if n.off:
 print('paginas generadas:',len([x for x in os.listdir(DOCS) if x.endswith('.html')]))
 print('enlaces sin pagina nativa (hay que crearlos o redirigirlos):')
 for u,fs in sorted(unm.items()): print(' ',u,'<-',len(fs),'paginas')
+
+import subprocess
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'build_overlays.py'),'--base',BASE]+(['--off'] if n.off else []),check=True)

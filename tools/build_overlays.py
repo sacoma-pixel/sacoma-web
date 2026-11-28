@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Genera docs/sch-menu.html, sch-list.html, sch-detail.html (capas que se cargan sobre los listados y fichas dinamicas de eGO)
+y los cargadores docs/loaders/_listado.txt, _ficha.txt, _noticia-detalle.txt.
+Uso: python3 tools/build_overlays.py --base https://sacoma-pixel.github.io/sacoma-web [--off]"""
+import os,re,sys,json,hashlib,argparse
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import build_embed as be, mapa
+a=argparse.ArgumentParser();a.add_argument('--base',required=True);a.add_argument('--off',action='store_true');n=a.parse_args()
+BASE=n.base.rstrip('/'); DOCS=os.path.join(be.ROOT,'docs'); os.makedirs(DOCS+'/loaders',exist_ok=True)
+def native(name,lang):
+    k=mapa.FILES.get(name)
+    if not k: return None
+    r=mapa.PAGES[k[0]][k[1]]
+    if r.startswith('http'): return r
+    return r.lstrip('/')
+out={}
+for f in ('sch-menu.html','sch-list.html','sch-detail.html'):
+    doc,un=be.build(f,inline=False)
+    if f=='sch-menu.html':
+        def rep(m):
+            nm=m.group(1); r=native(nm,0)
+            return '"%s"'%r if r is not None else m.group(0)
+        doc=re.sub(r'"([a-z0-9-]+)\.html"',rep,doc)
+    doc=re.sub(r'https://www\.sacoma\.es/([A-Za-z0-9_-]+\.webp)',BASE+r'/img/\1',doc)
+    out[f]=doc
+    open(os.path.join(DOCS,f),'w',encoding='utf-8').write('<!--off-->\n' if n.off else doc)
+    h=hashlib.md5(doc.encode()).hexdigest()[:8]; out[f+'#']=h
+    left=[x for x in re.findall(r'"([a-z0-9-]+-sacoma)\.html"',doc)]
+    print(f,len(doc)//1024,'KB','v='+h,'| nombres sin traducir:',left[:5])
+PRE='<style id="sx-pre">html{background:#fff}body{opacity:0!important}</style><style id="sx-pre2">body:not(.sl-on):not(.sd-on) #siteSections>.siteSection:not(.header):has(.PropertyBasicList,.DevelopmentBasicPanel,.PropertyBasicDetail,.DevelopmentBasicDetail){visibility:hidden}</style><style id="sx-foot">#siteSections>.siteSection:has(footer),#siteSections>.CopyrightSection{display:none!important}</style><style id="sch-pre">#p1152870110610212{visibility:hidden}</style>'
+PRE_L='<style id="sl-pre">#siteSections>.siteSection:not(.header):has(~ .siteSection .PropertyBasicList),#siteSections>.siteSection:not(.header):has(~ .siteSection .DevelopmentBasicPanel){visibility:hidden}</style>'
+JS=('<script>(function(){var iv,B="%s";function rm(id){var p=document.getElementById(id);if(p&&p.parentNode)p.parentNode.removeChild(p)}'
+ 'function done(){clearInterval(iv);rm("sx-pre")}function fail(){["sx-pre","sx-pre2","sx-foot","sch-pre","sl-pre"].forEach(rm)}'
+ 'setTimeout(done,1500);setTimeout(function(){rm("sx-pre2")},5000);iv=setInterval(function(){if(document.querySelector(".sch"))done()},30);'
+ 'function load(u,ok,bad){var x=new XMLHttpRequest();x.open("GET",u,true);x.onload=function(){if(x.status!==200||x.responseText.indexOf("<!--off-->")===0)return bad&&bad();var t=document.createElement("div");t.innerHTML=x.responseText;'
+ '[].slice.call(t.querySelectorAll("style,link")).forEach(function(s){document.head.appendChild(s)});[].slice.call(t.querySelectorAll("script")).forEach(function(s){var n=document.createElement("script");n.textContent=s.textContent;document.head.appendChild(n)});ok&&ok()};x.onerror=function(){bad&&bad()};x.send()}'
+ 'load(B+"/sch-menu.html?v=%s",function(){setTimeout(function(){rm("sch-pre")},50)},fail);'
+ '%s})();</script>')
+listado=(PRE+PRE_L)+JS%(BASE,out['sch-menu.html#'],'load(B+"/sch-list.html?v=%s",function(){setTimeout(function(){rm("sl-pre")},50)},fail);'%out['sch-list.html#'])
+ficha=PRE+JS%(BASE,out['sch-menu.html#'],'load(B+"/sch-detail.html?v=%s");'%out['sch-detail.html#'])
+# detalle de noticia: id -> pagina nativa nueva
+M={'27370':'noticia-profesionalidad-y-transparencia-en-las-transacciones-inmobiliarias','24272':'noticia-golpes-contra-la-ela-en-pula','24270':'noticia-gran-noticia','24251':'noticia-profesional-honesto-y-eficiente','24245':'noticia-arte-golf-y-una-habilidad-especial-para-las-propiedades-inmobiliarias','24183':'noticia-battle-of-stars-2023-torneo-de-golf-benefico-lucha-contra-la-ela','24244':'noticia-ibgolfcom-entrevista-rainer-alcon-ceo-inmobiliaria-sa-coma','24202':'noticia-altmann-reiner-inmobiliaria'}
+MM={i:list(mapa.PAGES[k]) for i,k in M.items()}
+noticia='<script>(function(){var M=%s,p=location.pathname.toLowerCase(),id=(p.match(/\\/(\\d+)\\/?$/)||[])[1],i=p.indexOf("/en-gb")===0?1:p.indexOf("/de-de")===0?2:0,N=["/noticias","/en-gb/news","/de-de/news"];location.replace(id&&M[id]?M[id][i]:N[i])})();</script>'%json.dumps(MM,separators=(',',':'))
+for nm,txt in (('_listado',listado),('_ficha',ficha),('_noticia-detalle',noticia)):
+    open(os.path.join(DOCS,'loaders',nm+'.txt'),'w',encoding='utf-8').write(txt+'\n'); print(nm,len(txt),'bytes')
