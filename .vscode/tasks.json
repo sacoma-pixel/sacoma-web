@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Ver la web en local (puerto 8080)", "type": "shell", "command": "python3 -m http.server 8080 --directory site", "isBackground": true, "problemMatcher": [], "presentation": { "panel": "dedicated" } },
+    { "label": "Estampar versiones (antes de subir)", "type": "shell", "command": "python3 tools/stamp_versions.py", "problemMatcher": [] },
+    { "label": "Buscar la letra ß en alemán (no permitida)", "type": "shell", "command": "grep -rl 'ß' site --include=*.html || echo 'Sin ß: correcto'", "problemMatcher": [] }
+  ]
+}

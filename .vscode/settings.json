@@ -1,0 +1,11 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.insertFinalNewline": false,
+  "editor.wordWrap": "on",
+  "editor.formatOnSave": false,
+  "files.exclude": { "**/.git": true, "**/.DS_Store": true },
+  "search.exclude": { "referencia/**": true },
+  "files.watcherExclude": { "referencia/**": true },
+  "emmet.includeLanguages": { "html": "html" }
+}
