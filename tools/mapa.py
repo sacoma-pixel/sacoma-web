@@ -22,7 +22,10 @@ ALIAS={ # archivo-redireccion -> (archivo destino, ancla)
  'guias-sacoma':('guias-y-gastos-sacoma',''),'guides-sacoma':('guides-and-costs-sacoma',''),'ratgeber-sacoma':('ratgeber-und-kosten-sacoma',''),
 }
 # paginas fuera del lote: los enlaces van a una direccion externa (provisional, reversible)
-EXTERNAS={'vinyassa-palma':('https://guia.sacoma.eu/vinyassa-palma-esp','https://guia.sacoma.eu/vinyassa-new-build-apartments-in-central-palma-mallorca','https://guia.sacoma.eu/vinyassa-neubauwohnungen-in-palma-exklusiv-nahe-plaza-espa%C3%B1a')}
+VY_PATHS=('/vinyassa-palma','/en-gb/vinyassa-palma-en','/de-de/vinyassa-palma-de')
+VY_NATIVO=os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'vinyassa_nativo.flag'))
+EXTERNAS_VY={'vinyassa-palma':('https://guia.sacoma.eu/vinyassa-palma-esp','https://guia.sacoma.eu/vinyassa-new-build-apartments-in-central-palma-mallorca','https://guia.sacoma.eu/vinyassa-neubauwohnungen-in-palma-exklusiv-nahe-plaza-espa%C3%B1a')}
+EXTERNAS={} if VY_NATIVO else EXTERNAS_VY
 def _slug(n):
     n=re.sub(r'-sacoma$','',n)
     if len(n)>64: n=n[:64].rsplit('-',1)[0]

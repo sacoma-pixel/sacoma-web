@@ -18,16 +18,25 @@ for f in os.listdir(be.SITE):
     if f.endswith('.webp'): shutil.copy(os.path.join(be.SITE,f),DOCS+'/img/'+f)
 for f in os.listdir(be.SITE):
     if re.match(r'zonas-(fotos|hero-[a-z0-9]+)\.html$',f): shutil.copy(os.path.join(be.SITE,f),DOCS+'/frag/'+f)
+def limpiar_vinyassa(doc,li):
+    ex=lambda f: os.path.exists(DOCS+'/img/'+f)
+    pat=re.escape(BASE)+r'/img/([^"]+)'
+    doc=re.sub(r'<button type="button" aria-label="[^"]*"><img [^>]*src="'+pat+r'"[^>]*></button>',lambda m:m.group(0) if ex(m.group(1)) else '',doc)
+    doc=re.sub(r'<img [^>]*src="'+pat+r'"[^>]*>',lambda m:m.group(0) if ex(m.group(1)) else '',doc)
+    doc=re.sub(r'<figure class="u-media".*?</figure>',lambda m:m.group(0) if '<img' in m.group(0) else '',doc,flags=re.S)
+    doc=re.sub(r'<button type="button" class="see"[^>]*>.*?</button>','',doc,flags=re.S)
+    mm=__import__('mapa'); doc=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="%s%s">'%(be.B,mm.VY_PATHS[li]),doc)
+    return doc
 unm={}
 for name,val in sorted(be.FILES.items()):
     if len(val)==3: continue  # alias (redireccion antigua)
     key,li=val
-    if key in __import__('mapa').EXTERNAS: continue
     doc,un=be.build(name+'.html',inline=False)
     doc=re.sub(r'https://www\.sacoma\.es/([A-Za-z0-9_-]+\.webp)',BASE+r'/img/\1',doc)
     doc=re.sub(r'<img data-src="'+re.escape(BASE)+r'/img/([^"]+\.webp)"[^>]*>',lambda m:m.group(0) if os.path.exists(DOCS+'/img/'+m.group(1)) else '',doc)
     doc=doc.replace('"/zonas-fotos.html"','"%s/frag/zonas-fotos.html"'%BASE).replace('"/zonas-hero-"+k+".html"','"%s/frag/zonas-hero-"+k+".html"'%BASE)
     doc=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="%s%s">'%(be.B,be.PAGES[key][li]),doc)
+    if key=='vinyassa-palma': doc=limpiar_vinyassa(doc,li)
     open('%s/%s.%s.html'%(DOCS,key,LANG[li]),'w',encoding='utf-8').write(doc)
     for u in un: unm.setdefault(u,[]).append(name)
 for key in be.PAGES:
