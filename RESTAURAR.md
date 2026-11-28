@@ -14,3 +14,11 @@ En el editor de eGO: página > Configuración > "Etiquetas de cabecera": dejarla
 ## 3. Último recurso
 En el editor de eGO > Publicaciones > "Restaurar versión anterior" hasta la publicación `52cff269523376ba4455ba6546997c3a`
 (la anterior a todos estos cambios). Ojo: restaurar fue lento en la caída del 25/11; usar primero 1 y 2.
+
+## Actualización tras el despliegue completo (28/11/2026)
+- Hay 3 niveles de vuelta atrás:
+  1. `tools/interruptor.sh off`: todos los documentos y capas (menú, listados, fichas) devuelven `<!--off-->`; las páginas ORIGINALES vuelven a su contenido antiguo de eGO. Las 28 páginas NUEVAS (zonas, noticias, guías, Vinyassa…) y las redirecciones antiguas (gastos, guía del vendedor, noticias antiguas) quedan vacías o en una página vacía.
+  2. `tools/restaurar-cabeceras.js` (pegar en la consola del editor): deja vacía la cabecera de las 38 páginas originales y publica. Es la restauración exacta del estado de eGO anterior (listados, fichas y noticias incluidos). Las páginas nuevas quedan sin enlazar.
+  3. Último recurso: "Restaurar versión anterior" en eGO (publicación `52cff269…`).
+- Publicar en eGO con el navegador en segundo plano: ver `github-sacoma-web` en la memoria (truco de `document.hidden`).
+- Página oculta de prueba `/prueba-diseno` (noindex): sigue en eGO; se puede borrar desde el panel Páginas.
