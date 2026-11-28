@@ -23,8 +23,9 @@ for name,val in sorted(be.FILES.items()):
     if len(val)==3: continue  # alias (redireccion antigua)
     key,li=val
     if key in __import__('mapa').EXTERNAS: continue
-    doc,un=be.build(name+'.html')
+    doc,un=be.build(name+'.html',inline=False)
     doc=re.sub(r'https://www\.sacoma\.es/([A-Za-z0-9_-]+\.webp)',BASE+r'/img/\1',doc)
+    doc=re.sub(r'<img data-src="'+re.escape(BASE)+r'/img/([^"]+\.webp)"[^>]*>',lambda m:m.group(0) if os.path.exists(DOCS+'/img/'+m.group(1)) else '',doc)
     doc=doc.replace('"/zonas-fotos.html"','"%s/frag/zonas-fotos.html"'%BASE).replace('"/zonas-hero-"+k+".html"','"%s/frag/zonas-hero-"+k+".html"'%BASE)
     doc=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="%s%s">'%(be.B,be.PAGES[key][li]),doc)
     open('%s/%s.%s.html'%(DOCS,key,LANG[li]),'w',encoding='utf-8').write(doc)

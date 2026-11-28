@@ -19,7 +19,7 @@ import mapa
 PAGES=mapa.PAGES; FILES=mapa.FILES
 def lang_of(fname):
     return FILES.get(fname.replace('.html',''),(None,0))[1]
-def build(fname,slug=None,noindex=False):
+def build(fname,slug=None,noindex=False,inline=True):
     s=open(os.path.join(SITE,fname),encoding='utf-8').read()
     lang=lang_of(fname)
     s=re.sub(r'<script id="sv">.*?</script>','',s,flags=re.S)
@@ -37,6 +37,7 @@ def build(fname,slug=None,noindex=False):
     def img(m):
         f=m.group(1)+'.webp'; p=os.path.join(SITE,f)
         if not os.path.exists(p): unmapped.add(f); return m.group(0)
+        if not inline: return m.group(0)
         return 'data:image/webp;base64,'+base64.b64encode(open(p,'rb').read()).decode()
     s=re.sub(r'https://www\.sacoma\.es/([A-Za-z0-9_-]+)\.webp',img,s)
     if slug:
