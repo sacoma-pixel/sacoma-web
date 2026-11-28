@@ -12,10 +12,12 @@ import build_embed as be
 LANG=['es','en','de']
 a=argparse.ArgumentParser();a.add_argument('--base',required=True);a.add_argument('--off',action='store_true',help='interruptor: todas las paginas devuelven <!--off--> y eGO muestra su contenido antiguo');n=a.parse_args()
 BASE=n.base.rstrip('/'); DOCS=os.path.join(be.ROOT,'docs')
-shutil.rmtree(DOCS,ignore_errors=True); os.makedirs(DOCS+'/img'); os.makedirs(DOCS+'/loaders')
+shutil.rmtree(DOCS,ignore_errors=True); os.makedirs(DOCS+'/img'); os.makedirs(DOCS+'/loaders'); os.makedirs(DOCS+'/frag')
 open(DOCS+'/.nojekyll','w').close()
 for f in os.listdir(be.SITE):
     if f.endswith('.webp'): shutil.copy(os.path.join(be.SITE,f),DOCS+'/img/'+f)
+for f in os.listdir(be.SITE):
+    if re.match(r'zonas-(fotos|hero-[a-z0-9]+)\.html$',f): shutil.copy(os.path.join(be.SITE,f),DOCS+'/frag/'+f)
 unm={}
 for name,val in sorted(be.FILES.items()):
     if len(val)==3: continue  # alias (redireccion antigua)
@@ -23,6 +25,7 @@ for name,val in sorted(be.FILES.items()):
     if key in __import__('mapa').EXTERNAS: continue
     doc,un=be.build(name+'.html')
     doc=re.sub(r'https://www\.sacoma\.es/([A-Za-z0-9_-]+\.webp)',BASE+r'/img/\1',doc)
+    doc=doc.replace('"/zonas-fotos.html"','"%s/frag/zonas-fotos.html"'%BASE).replace('"/zonas-hero-"+k+".html"','"%s/frag/zonas-hero-"+k+".html"'%BASE)
     doc=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="%s%s">'%(be.B,be.PAGES[key][li]),doc)
     open('%s/%s.%s.html'%(DOCS,key,LANG[li]),'w',encoding='utf-8').write(doc)
     for u in un: unm.setdefault(u,[]).append(name)
