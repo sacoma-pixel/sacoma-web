@@ -50,11 +50,62 @@ def patch_sch_list(s):
     assert o in s,'isCur'
     s=s.replace(o,'function isCur(h){var lx=/[?&]lbl=%s/.test(location.search);if(h.indexOf("lbl=%s")>-1)return lx;if(lx)return false;var u='%(LBL,LBL),1)
     return s
+
+SERIF='"Cormorant Garamond",Georgia,"Times New Roman",serif'
+G='#b08d57'; GD='#8a6d3b'; BG='#faf7f2'; LN='#e8dcc6'; INK='#2b2620'
+THEME_CSS=('<style id="lux-theme">'
+ '#slx body.sl-on.lux{--or:%(G)s;--ink:%(INK)s;--line:%(LN)s;--soft:#f5efe4;background:%(BG)s!important}'
+ '#slx .sl-on.lux .sl-list{background:%(BG)s!important}'
+ '.lux #sl-fx{display:none!important}'
+ # cabecera
+ '.lux .slh::after{background:linear-gradient(180deg,rgba(255,255,255,0) 40%%,rgba(43,38,32,.55))!important}'
+ '.lux .slh .hero-title h1,.lux .slh h1{font-family:%(SERIF)s!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.32em!important;border-left:2px solid %(G)s!important;text-shadow:0 2px 14px rgba(0,0,0,.45)!important;font-size:clamp(28px,3.6vw,46px)!important}'
+ '.lux .slh .cnt{background:rgba(255,255,255,.88)!important;border:1px solid %(G)s!important;color:%(INK)s!important}'
+ '.lux .slh .cnt b{color:%(GD)s!important}'
+ '.lux .slcap .ld,.lux .slh .ld{font-family:%(SERIF)s!important;font-style:italic;font-size:clamp(20px,2.2vw,26px)!important;line-height:1.5!important;text-align:center!important;color:#5a4a30!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}'
+ '.lux .slt h2{font-family:%(SERIF)s!important;font-weight:500!important;letter-spacing:.14em;text-transform:uppercase;color:%(INK)s}'
+ '.lux .slt .ti{border-radius:4px!important}'
+ '.lux .slt .ti.cur{outline-color:%(G)s!important}'
+ # buscador
+ '#slx .sl-on.lux .sl-list .advancedFilter .WebForm>.elementBorder{border-radius:4px!important;border-color:%(LN)s!important;box-shadow:0 24px 50px -40px rgba(80,60,20,.3)!important}'
+ '#slx .sl-on.lux .sl-list .advancedFilter .sl-lab{color:%(GD)s!important;background:#fff!important}'
+ '#slx .sl-on.lux .sl-list .advancedFilter .inputWrapper,#slx .sl-on.lux .sl-list .advancedFilter .dSelectBtn,#slx .sl-on.lux .sl-list .advancedFilter select,#slx .sl-on.lux .sl-list .advancedFilter input[type=text],#slx .sl-on.lux .sl-list .advancedFilter input[type=number]{border-radius:3px!important;border-color:%(LN)s!important}'
+ '#slx .sl-on.lux .sl-list .searchBtn>.elementBorder,#slx .sl-on.lux .sl-list .searchBtn>.elementColorBG{background:%(INK)s!important;border-radius:3px!important}'
+ '#slx .sl-on.lux .sl-list .sl-count b{color:%(GD)s!important}'
+ # fichas
+ '#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyItem>.elementBorder{border-radius:4px!important;border:1px solid %(LN)s!important;background:#fff!important;box-shadow:0 26px 50px -40px rgba(80,60,20,.35)!important}'
+ '#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyItem:hover>.elementBorder{border-color:%(G)s!important;box-shadow:0 30px 60px -38px rgba(80,60,20,.45)!important}'
+ '#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyTitle,#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyTitle *{font-family:%(SERIF)s!important;font-weight:600!important;font-size:22px!important;line-height:1.2!important;color:%(INK)s!important}'
+ '#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyPrice,#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyPrice *{font-family:%(SERIF)s!important;font-size:28px!important;font-weight:600!important;color:%(GD)s!important}'
+ '#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyReference,#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyReference *,#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyLocation,#slx .sl-on.lux .sl-list .propertiesContainer:not(.mapView) .propertyLocation *{color:%(GD)s!important}'
+ '#slx body.sl-col.lux .propertyItem .sl-more{background:#f5efe4!important;color:%(GD)s!important;border-radius:3px!important}'
+ '#slx body.sl-col.lux .propertyItem .sl-more:hover{background:%(G)s!important;color:#fff!important}'
+ # paginacion
+ '.lux .sl-pg button{border-radius:3px;border-color:%(LN)s}'
+ '.lux .sl-pg button.cur{background:%(G)s;border-color:%(G)s;color:#fff}'
+ '.lux .sl-pg button:hover{border-color:%(G)s}'
+ '.lux .sl-pg button.pb{border-color:%(INK)s}.lux .sl-pg button.pb:hover{background:%(INK)s;color:#fff}'
+ '#slx .sl-on.lux .sl-list .paginationItem.selected{background:%(G)s!important;border-color:%(G)s!important}'
+ # llamada final y pie
+ '.lux .sl .cta-band{background:linear-gradient(135deg,#c9a96e,#8a6d3b)!important}'
+ '.lux .sl .cta-band h2{font-family:%(SERIF)s!important;font-weight:500!important;letter-spacing:.06em}'
+ '.lux .sl .twn .eyebrow,.lux .sl .eb{color:%(GD)s}'
+ '.lux .sl .twn .tc a.cur{background:%(G)s;border-color:%(G)s}'
+ 'body.sl-wait.lux .propertyBasicList::after{border-top-color:%(G)s}'
+ '</style>')%dict(G=G,GD=GD,LN=LN,INK=INK,BG=BG,SERIF=SERIF)
+def patch_theme(s):
+    if 'id="lux-theme"' in s: return s
+    k='document.body.classList.add("sl-on");'
+    assert k in s,'sl-on'
+    s=s.replace(k,k+'if(/[?&]lbl=%s/.test(location.search))document.body.classList.add("lux");'%LBL,1)
+    i=s.rfind('</style>'); assert i>0
+    return s[:i+8]+THEME_CSS+s[i+8:]
+
 def main():
     ch=[]
     for f in sorted(glob.glob(os.path.join(D,'*.html'))):
         n=os.path.basename(f); s=open(f,encoding='utf-8').read(); o=s
-        if n=='sch-list.html': s=patch_sch_list(s)
+        if n=='sch-list.html': s=patch_theme(patch_sch_list(s))
         elif n=='sch-menu.html': s=patch_json(s)
         else:
             if '</head>' not in s: continue
