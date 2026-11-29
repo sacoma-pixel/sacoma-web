@@ -52,7 +52,7 @@ def patch_sch_list(s):
     return s
 
 SERIF='Montserrat,Verdana,sans-serif'
-G='#b08d57'; GD='#8a6d3b'; BG='#efece7'; LN='#e8dcc6'; INK='#2b2620'
+G='#b08d57'; GD='#8a6d3b'; BG='#e3dfd8'; LN='#e8dcc6'; INK='#2b2620'
 THEME_CSS=('<style id="lux-theme">'
  '#slx body.sl-on.lux{--or:%(G)s;--ink:%(INK)s;--line:%(LN)s;--soft:#f5efe4;background:%(BG)s!important}'
  '#slx .sl-on.lux .sl-list{background:%(BG)s!important}'
