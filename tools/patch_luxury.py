@@ -44,7 +44,7 @@ def patch_sch_list(s):
     cfg=', {"s": ["luxury"], "img": "%s", "es": %s, "en": %s, "de": %s}'%(IMG,json.dumps(TXT['es'],ensure_ascii=False),json.dumps(TXT['en'],ensure_ascii=False),json.dumps(TXT['de'],ensure_ascii=False))
     k='}],sg=p.replace(/^\\/(en-gb|de-de)/,"").split("/")[1]||"",ct=null;C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});'
     assert k in s,'ct'
-    s=s.replace(k,cfg+k.replace('C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});','C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});if(/[?&]lbl=%s/.test(location.search))C.forEach(function(c){if(c.s.indexOf("luxury")>=0)ct=c});'%LBL),1)
+    s=s.replace(k,'}'+cfg+k[1:].replace('C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});','C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});if(/[?&]lbl=%s/.test(location.search))C.forEach(function(c){if(c.s.indexOf("luxury")>=0)ct=c});'%LBL),1)
     # tarjeta actual: la de Luxury solo si hay ?lbl=LUXURY; las demas no cuando lo hay
     o='function isCur(h){var u='
     assert o in s,'isCur'
