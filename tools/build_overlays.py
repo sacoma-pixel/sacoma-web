@@ -36,7 +36,17 @@ JS=('<script>(function(){var iv,B="%s";function rm(id){var p=document.getElement
  '[].slice.call(t.querySelectorAll("style,link")).forEach(function(s){document.head.appendChild(s)});[].slice.call(t.querySelectorAll("script")).forEach(function(s){var n=document.createElement("script");n.textContent=s.textContent;document.head.appendChild(n)});ok&&ok()};x.onerror=function(){bad&&bad()};x.send()}'
  'load(B+"/sch-menu.html?v=%s",function(){setTimeout(function(){rm("sch-pre")},50)},fail);'
  '%s})();</script>')
-listado=(PRE+PRE_L)+JS%(BASE,out['sch-menu.html#'],'load(B+"/sch-list.html?v=%s",function(){setTimeout(function(){rm("sl-pre")},50)},fail);'%out['sch-list.html#'])
+# interceptor de datos de eGO para los listados (agrupado por promocion + paginacion de sch-list.html):
+# marca __slFull/__slCol, captura la respuesta XHR de v1/Properties (cadena JSON) y avisa con el evento 'slprops'.
+# Respaldo: si a los 4,5 s no hay datos, fuerza a eGO a repetir la peticion (cambia el orden y lo devuelve).
+HOOK=('<script>(function(){window.__slFull=1;window.__slCol=1;var o=XMLHttpRequest.prototype.open,s=XMLHttpRequest.prototype.send;'
+ 'XMLHttpRequest.prototype.open=function(m,u){this.__su=u;return o.apply(this,arguments)};'
+ 'XMLHttpRequest.prototype.send=function(){var x=this;x.addEventListener("load",function(){try{var u=x.__su||"";'
+ 'if(/v1\\/Properties\\?/.test(u)&&/[?&]restparams=/.test(u)&&!/[?&]partialurl=/.test(u)){var j=x.response;if(typeof j==="string")j=JSON.parse(j);'
+ 'if(j&&j.Properties){window.__slU=u;window.__slP=j;document.dispatchEvent(new Event("slprops"))}}}catch(e){}});return s.apply(this,arguments)};'
+ 'setTimeout(function(){if(window.__slP)return;var q=document.querySelector("select[name=srt]");if(!q)return;var c=q.value,a=[].slice.call(q.options).filter(function(t){return t.value!==c})[0];'
+ 'if(!a)return;q.value=a.value;q.dispatchEvent(new Event("change",{bubbles:true}));setTimeout(function(){q.value=c;q.dispatchEvent(new Event("change",{bubbles:true}))},900)},4500)})();</script>')
+listado=(PRE+PRE_L)+HOOK+JS%(BASE,out['sch-menu.html#'],'load(B+"/sch-list.html?v=%s",function(){setTimeout(function(){rm("sl-pre")},50)},fail);'%out['sch-list.html#'])
 ficha=PRE+JS%(BASE,out['sch-menu.html#'],'load(B+"/sch-detail.html?v=%s");'%out['sch-detail.html#'])
 # detalle de noticia: id -> pagina nativa nueva
 M={'27370':'noticia-profesionalidad-y-transparencia-en-las-transacciones-inmobiliarias','24272':'noticia-golpes-contra-la-ela-en-pula','24270':'noticia-gran-noticia','24251':'noticia-profesional-honesto-y-eficiente','24245':'noticia-arte-golf-y-una-habilidad-especial-para-las-propiedades-inmobiliarias','24183':'noticia-battle-of-stars-2023-torneo-de-golf-benefico-lucha-contra-la-ela','24244':'noticia-ibgolfcom-entrevista-rainer-alcon-ceo-inmobiliaria-sa-coma','24202':'noticia-altmann-reiner-inmobiliaria'}
