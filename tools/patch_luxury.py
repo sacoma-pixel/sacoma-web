@@ -17,7 +17,7 @@ GOLF=r'https://www\.sacoma\.es/(?:en-gb/|de-de/)?golf/\?lbl=35032847'
 def lang_of(s):
     m=re.search(r'<html lang="(\w+)"',s); return m.group(1) if m else 'es'
 def patch_menu(s,lang):
-    if 'lbl='+LBL in s: return s
+    if '<li><a href="%s">'%URL[lang] in s: return s
     a='<li><a href="%s">Luxury</a></li>'%URL[lang]
     return re.sub(r'(<li><a href="'+GOLF+r'">[^<]*</a></li>)',lambda m:m.group(1)+a,s)
 def patch_json(s):
@@ -28,7 +28,7 @@ def patch_json(s):
         out.append(s[last:m.end()]); out.append(', ["%s", "Luxury"]'%PATH[lang]); last=m.end()
     out.append(s[last:]); return ''.join(out)
 def patch_tiles(s,lang):
-    if 'lbl='+LBL in s: return s
+    if 'class="tile reveal" href="%s"'%URL[lang] in s: return s
     m=re.search(r'<a class="tile reveal" href="'+GOLF+r'">.*?</a>',s,re.S)
     if not m: return s
     ver=re.search(r'<i>([^<]*)</i>',m.group(0)); ver=ver.group(1) if ver else 'Ver →'
