@@ -94,7 +94,7 @@ THEME_CSS=('<style id="lux-theme">'
  '.lux .sl .cta-band h2{font-family:%(SERIF)s!important;font-weight:500!important;letter-spacing:.06em}'
  '.lux .sl .twn .eyebrow,.lux .sl .eb{color:%(GD)s}'
  '.lux .sl .twn .tc a.cur{background:%(G)s;border-color:%(G)s}'
- '.lux .slt .ti.prm::after{display:none}.lux .slt .ti.prm span{display:none}'
+ '.lux .slt .ti.prm::after{display:none}.lux .slt .ti.prm span{display:none}.lux .slt .ti.prm{background:#f3eee3}.lux .slt .ti.prm img{object-fit:contain;transform:scale(1.7)}.lux .slt .ti.prm:hover img{transform:scale(1.75)}'
  '.lux #slh,.lux .sl#slh{background:%(BG)s!important}#slx:has(body.lux){background:%(BG)s!important}'
  'body.sl-wait.lux .propertyBasicList::after{border-top-color:%(G)s}'
  '</style>')%dict(G=G,GD=GD,LN=LN,INK=INK,BG=BG,SERIF=SERIF)
@@ -109,10 +109,14 @@ def patch_theme(s):
     return s[:i+8]+THEME_CSS+s[i+8:]
 
 PRM_CSS=('<style id="prm-tile">.tile.prm::after{display:none}.tile.prm span{font-size:0!important;justify-content:flex-end}'
+ '.tile.prm{background:#f3eee3}.tile.prm img{object-fit:contain;transform:scale(1.45)}.tile.prm:hover img{transform:scale(1.5)}'
  '.tile.prm span i{font-size:13px!important;color:#8a6d3b}@media (max-width:700px){.tile.prm span i{font-size:12px!important}}</style>')
 def migrate(s):
     s=s.replace('class="tile reveal" href="%s"'%URL['es'],'class="tile prm reveal" href="%s"'%URL['es']).replace('class="tile reveal" href="%s"'%URL['en'],'class="tile prm reveal" href="%s"'%URL['en']).replace('class="tile reveal" href="%s"'%URL['de'],'class="tile prm reveal" href="%s"'%URL['de'])
-    if 'class="tile prm reveal"' in s and 'id="prm-tile"' not in s: s=s.replace('</head>',PRM_CSS+'</head>',1)
+    if 'class="tile prm reveal"' in s:
+        import re as _r
+        if 'id="prm-tile"' in s: s=_r.sub(r'<style id="prm-tile">.*?</style>',lambda m:PRM_CSS,s,count=1,flags=_r.S)
+        else: s=s.replace('</head>',PRM_CSS+'</head>',1)
     s=s.replace('lbl=35115104">Luxury</a>','lbl=35115104">Premium</a>')
     s=s.replace('lbl=35115104", "Luxury"]','lbl=35115104", "Premium"]')
     s=s.replace('alt="Luxury" loading="lazy"><span>Luxury<i>','alt="Premium" loading="lazy"><span>Premium<i>')
