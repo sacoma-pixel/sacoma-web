@@ -3,7 +3,7 @@
 con contador y flechas debajo; al cambiar de pagina la vista sube al principio de la lista. En escritorio no cambia nada. Idempotente."""
 import os
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','site')
-CSS=('<style id="t-mob">@media (max-width:640px){.ttrack{display:block!important;overflow:visible!important;height:auto!important;transition:none!important}'
+CSS=('<style id="t-mob">.ttrack{overflow-y:hidden}@media (max-width:640px){.ttrack{display:block!important;overflow:visible!important;height:auto!important;transition:none!important}'
  '.tpage{display:contents!important}.tcard{display:none!important;margin:0 0 14px}.tcard.on{display:grid!important}}</style>')
 R=[
  ("function cur(){return Math.round(tr.scrollLeft/tr.clientWidth)}",
@@ -17,9 +17,13 @@ R=[
 ch=[]
 for n in ('inicio-sacoma.html','home-sacoma.html','startseite-sacoma.html'):
     f=os.path.join(D,n); s=open(f,encoding='utf-8').read(); o=s
-    if 'id="t-mob"' not in s:
+    if 'mshow' not in s:
         for a,b in R:
             assert a in s,(n,a[:40]); s=s.replace(a,b,1)
+    if 'id="t-mob"' in s:
+        import re
+        s=re.sub(r'<style id="t-mob">.*?</style>',lambda m:CSS,s,count=1,flags=re.S)
+    else:
         s=s.replace('</head>',CSS+'</head>',1)
     if s!=o: open(f,'w',encoding='utf-8').write(s); ch.append(n)
 print(ch)
