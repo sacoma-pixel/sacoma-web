@@ -30,12 +30,13 @@ def patch_json(s):
         out.append(s[last:m.end()]); out.append(', ["%s", "%s"]'%(PATH[lang],NAME)); last=m.end()
     out.append(s[last:]); return ''.join(out)
 def patch_tiles(s,lang):
-    if 'class="tile reveal" href="%s"'%URL[lang] in s: return s
+    if 'href="%s"><img src="%s"'%(URL[lang],IMG) in s or 'class="tile prm reveal" href="%s"'%URL[lang] in s: return s
     m=re.search(r'<a class="tile reveal" href="'+GOLF+r'">.*?</a>',s,re.S)
     if not m: return s
     ver=re.search(r'<i>([^<]*)</i>',m.group(0)); ver=ver.group(1) if ver else 'Ver →'
-    tile='<a class="tile reveal" href="%s"><img src="%s" alt="%s" loading="lazy"><span>%s<i>%s</i></span></a>'%(URL[lang],IMG,NAME,NAME,ver)
-    return s[:m.end()]+tile+s[m.end():]
+    tile='<a class="tile prm reveal" href="%s"><img src="%s" alt="%s" loading="lazy"><span>%s<i>%s</i></span></a>'%(URL[lang],IMG,NAME,NAME,ver)
+    s=s[:m.end()]+tile+s[m.end():]
+    return s
 def patch_sch_list(s):
     if 'lbl='+LBL in s: return s
     for lang,pat in (('es','https://www.sacoma.es/golf/'),('en','https://www.sacoma.es/en-gb/golf/'),('de','https://www.sacoma.es/de-de/golf/')):
@@ -93,6 +94,8 @@ THEME_CSS=('<style id="lux-theme">'
  '.lux .sl .cta-band h2{font-family:%(SERIF)s!important;font-weight:500!important;letter-spacing:.06em}'
  '.lux .sl .twn .eyebrow,.lux .sl .eb{color:%(GD)s}'
  '.lux .sl .twn .tc a.cur{background:%(G)s;border-color:%(G)s}'
+ '.lux .slt .ti.prm::after{display:none}.lux .slt .ti.prm span{display:none}'
+ '.lux #slh,.lux .sl#slh{background:%(BG)s!important}#slx:has(body.lux){background:%(BG)s!important}'
  'body.sl-wait.lux .propertyBasicList::after{border-top-color:%(G)s}'
  '</style>')%dict(G=G,GD=GD,LN=LN,INK=INK,BG=BG,SERIF=SERIF)
 def patch_theme(s):
@@ -105,13 +108,20 @@ def patch_theme(s):
     i=s.rfind('</style>'); assert i>0
     return s[:i+8]+THEME_CSS+s[i+8:]
 
+PRM_CSS=('<style id="prm-tile">.tile.prm::after{display:none}.tile.prm span{font-size:0!important;justify-content:flex-end}'
+ '.tile.prm span i{font-size:13px!important;color:#8a6d3b}@media (max-width:700px){.tile.prm span i{font-size:12px!important}}</style>')
 def migrate(s):
+    s=s.replace('class="tile reveal" href="%s"'%URL['es'],'class="tile prm reveal" href="%s"'%URL['es']).replace('class="tile reveal" href="%s"'%URL['en'],'class="tile prm reveal" href="%s"'%URL['en']).replace('class="tile reveal" href="%s"'%URL['de'],'class="tile prm reveal" href="%s"'%URL['de'])
+    if 'class="tile prm reveal"' in s and 'id="prm-tile"' not in s: s=s.replace('</head>',PRM_CSS+'</head>',1)
     s=s.replace('lbl=35115104">Luxury</a>','lbl=35115104">Premium</a>')
     s=s.replace('lbl=35115104", "Luxury"]','lbl=35115104", "Premium"]')
     s=s.replace('alt="Luxury" loading="lazy"><span>Luxury<i>','alt="Premium" loading="lazy"><span>Premium<i>')
     s=s.replace('luxury-diamante.webp','premium-tile.webp')
     return s
 def migrate_list(s):
+    o="(isCur(x[0])?' cur':'')+'\" href=\"'+x[0]+'\" title=\""
+    if o in s and 'premium-tile\')>-1?\' prm' not in s:
+        s=s.replace(o,"(x[1].indexOf('premium-tile')>-1?' prm':'')+"+o,1)
     s=s.replace('", "https://www.sacoma.es/luxury-diamante.webp", "Luxury"]','", "%s", "Premium"]'%IMG)
     s=s.replace('{"s": ["luxury"], "img": "https://www.sacoma.es/luxury-diamante.webp"','{"s": ["luxury"], "img": "%s"'%HERO)
     for l in ('Luxury',):
