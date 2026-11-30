@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-"""Testimonios de inicio/home/startseite en movil (<=640px): una resena por diapositiva (deslizar de lado, ajuste mandatory)
-en vez de paginas de 6 tarjetas apiladas (1700 px de alto) que se peleaban con el scroll vertical. Idempotente."""
-import os,re
+"""Testimonios de inicio/home/startseite en movil (<=640px): lista de 4 resenas por pagina apiladas (sin deslizamiento lateral),
+con contador y flechas debajo; al cambiar de pagina la vista sube al principio de la lista. En escritorio no cambia nada. Idempotente."""
+import os
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','site')
-CSS=('<style id="t-mob">@media (max-width:640px){.tpage{display:contents}.ttrack{gap:12px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}'
- '.tcard{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;margin:4px 0 8px}}</style>')
-MQ='window.matchMedia("(max-width:640px)")'
+CSS=('<style id="t-mob">@media (max-width:640px){.ttrack{display:block!important;overflow:visible!important;height:auto!important;transition:none!important}'
+ '.tpage{display:contents!important}.tcard{display:none!important;margin:0 0 14px}.tcard.on{display:grid!important}}</style>')
 R=[
  ("function cur(){return Math.round(tr.scrollLeft/tr.clientWidth)}",
-  "function items(){return "+MQ+".matches?tr.querySelectorAll('.tcard'):tr.children}function step(){var a=items();return a.length>1?a[1].offsetLeft-a[0].offsetLeft:tr.clientWidth}function cur(){return Math.round(tr.scrollLeft/step())}"),
- ("out.textContent=lbl+' '+(i+1)+' / '+pages;pv.disabled=i<=0;nx.disabled=i>=pages-1}",
-  "var n=items().length,lb="+MQ+".matches?({'Página':'Reseña','Page':'Review','Seite':'Bewertung'}[lbl]||lbl):lbl;out.textContent=lb+' '+(i+1)+' / '+n;pv.disabled=i<=0;nx.disabled=i>=n-1}"),
- ("tr.scrollTo({left:(cur()+d)*tr.clientWidth,behavior:'smooth'})","tr.scrollTo({left:(cur()+d)*step(),behavior:'smooth'})"),
- ("window.addEventListener('resize',upd);","window.addEventListener('resize',upd);"+MQ+".addEventListener('change',function(){tr.scrollLeft=0;upd()});"),
- ('var w=tr.clientWidth;if(!w)return;var i=Math.round(tr.scrollLeft/w),p=tr.children[i];if(p)tr.style.height=p.offsetHeight+"px"',
-  'var w=tr.clientWidth;if(!w)return;var m='+MQ+'.matches,a=m?tr.querySelectorAll(".tcard"):tr.children,st=a.length>1?a[1].offsetLeft-a[0].offsetLeft:w,i=Math.round(tr.scrollLeft/st),p=a[i];if(p)tr.style.height=(p.offsetHeight+(m?16:0))+"px"'),
- ('x.closest("#tprev,#tnext,.more")','x.closest("#tprev,#tnext,.more,.tcard")'),
+  "var MQ=window.matchMedia('(max-width:640px)'),PER=4,mi=0,cards=tr.querySelectorAll('.tcard'),mp=Math.ceil(cards.length/PER);function mshow(){for(var k=0;k<cards.length;k++)cards[k].classList.toggle('on',k>=mi*PER&&k<(mi+1)*PER)}function cur(){return MQ.matches?mi:Math.round(tr.scrollLeft/tr.clientWidth)}"),
+ ("function upd(){var i=cur();out.textContent=lbl+' '+(i+1)+' / '+pages;pv.disabled=i<=0;nx.disabled=i>=pages-1}",
+  "function upd(){var m=MQ.matches,i=cur(),n=m?mp:pages;if(m)mshow();out.textContent=lbl+' '+(i+1)+' / '+n;pv.disabled=i<=0;nx.disabled=i>=n-1}"),
+ ("function go(d){tr.scrollTo({left:(cur()+d)*tr.clientWidth,behavior:'smooth'})}",
+  "function go(d){if(MQ.matches){mi=Math.max(0,Math.min(mp-1,mi+d));upd();window.scrollTo({top:tr.getBoundingClientRect().top+window.pageYOffset-92,behavior:'smooth'})}else tr.scrollTo({left:(cur()+d)*tr.clientWidth,behavior:'smooth'})}"),
+ ("window.addEventListener('resize',upd);","window.addEventListener('resize',upd);MQ.addEventListener('change',function(){mi=0;tr.scrollLeft=0;upd()});"),
 ]
 ch=[]
 for n in ('inicio-sacoma.html','home-sacoma.html','startseite-sacoma.html'):
