@@ -60,6 +60,7 @@ THEME_CSS=('<style id="lux-theme">'
  '#slx body.sl-on.lux{--or:%(G)s;--ink:%(INK)s;--line:%(LN)s;--soft:#f5efe4;background:%(BG)s!important}'
  '#slx .sl-on.lux .sl-list{background:%(BG)s!important}'
  '.lux #sl-fx{display:none!important}'
+ '.lux .sl-list .listContainer{display:flex!important;flex-direction:column}.lux .sl-list .listContainer>.propertyList{order:1}.lux .sl-list .listContainer>.advancedFilter{order:2;margin:48px 0 0!important}'
  '.lux .propertyItem .favorite,.lux .propertyItem .compare{display:none!important}'
  # cabecera
  '.lux .slh::after{background:none!important}'
