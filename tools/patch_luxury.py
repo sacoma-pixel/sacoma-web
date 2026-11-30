@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Boton 'Luxury' (idempotente): enlaza al listado nativo filtrado por la etiqueta LUXURY de eGO (id 35115104).
+"""Boton 'Premium' (antes Luxury; idempotente): enlaza al listado nativo filtrado por la etiqueta LUXURY de eGO (id 35115104).
  - menu Comprar (despues de Golf) en todas las paginas de site/ y en el JSON de sch-menu.html
- - tarjeta de categoria con foto de diamante en inicio/comprar (3 idiomas)
+ - tarjeta de categoria con logo Premium en inicio/comprar (3 idiomas)
  - boton de categoria y cabecera propia en los listados (sch-list.html)
 Ejecutar despues de editar site/ y antes de build_pages.py / build_overlays.py."""
 import glob,os,re
@@ -9,39 +9,41 @@ D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','site')
 LBL='35115104'
 URL={'es':'https://www.sacoma.es/inmuebles?lbl='+LBL,'en':'https://www.sacoma.es/en-gb/properties?lbl='+LBL,'de':'https://www.sacoma.es/de-de/immobilien?lbl='+LBL}
 PATH={'es':'inmuebles?lbl='+LBL,'en':'en-gb/properties?lbl='+LBL,'de':'de-de/immobilien?lbl='+LBL}
-IMG='https://www.sacoma.es/luxury-diamante.webp'
-TXT={'es':['Luxury','Villas, fincas y áticos de más de un millón de euros, seleccionados por nuestro equipo en Mallorca.'],
-     'en':['Luxury','Villas, country estates and penthouses above one million euros, selected by our team in Mallorca.'],
-     'de':['Luxury','Villen, Fincas und Penthäuser ab einer Million Euro, von unserem Team auf Mallorca ausgewählt.']}
+IMG='https://www.sacoma.es/premium-tile.webp'
+HERO='https://www.sacoma.es/premium-logo.webp'
+NAME='Premium'
+TXT={'es':['Premium','Villas, fincas y áticos de más de un millón de euros, seleccionados por nuestro equipo en Mallorca.'],
+     'en':['Premium','Villas, country estates and penthouses above one million euros, selected by our team in Mallorca.'],
+     'de':['Premium','Villen, Fincas und Penthäuser ab einer Million Euro, von unserem Team auf Mallorca ausgewählt.']}
 GOLF=r'https://www\.sacoma\.es/(?:en-gb/|de-de/)?golf/\?lbl=35032847'
 def lang_of(s):
     m=re.search(r'<html lang="(\w+)"',s); return m.group(1) if m else 'es'
 def patch_menu(s,lang):
     if '<li><a href="%s">'%URL[lang] in s: return s
-    a='<li><a href="%s">Luxury</a></li>'%URL[lang]
+    a='<li><a href="%s">%s</a></li>'%(URL[lang],NAME)
     return re.sub(r'(<li><a href="'+GOLF+r'">[^<]*</a></li>)',lambda m:m.group(1)+a,s)
 def patch_json(s):
     out=[];last=0
     for m in re.finditer(r'\["((?:en-gb/|de-de/)?)golf/\?lbl=35032847", "[^"]*"\]',s):
         if LBL in s[m.end():m.end()+60]: continue
         lang={'':'es','en-gb/':'en','de-de/':'de'}[m.group(1)]
-        out.append(s[last:m.end()]); out.append(', ["%s", "Luxury"]'%PATH[lang]); last=m.end()
+        out.append(s[last:m.end()]); out.append(', ["%s", "%s"]'%(PATH[lang],NAME)); last=m.end()
     out.append(s[last:]); return ''.join(out)
 def patch_tiles(s,lang):
     if 'class="tile reveal" href="%s"'%URL[lang] in s: return s
     m=re.search(r'<a class="tile reveal" href="'+GOLF+r'">.*?</a>',s,re.S)
     if not m: return s
     ver=re.search(r'<i>([^<]*)</i>',m.group(0)); ver=ver.group(1) if ver else 'Ver →'
-    tile='<a class="tile reveal" href="%s"><img src="%s" alt="Luxury" loading="lazy"><span>Luxury<i>%s</i></span></a>'%(URL[lang],IMG,ver)
+    tile='<a class="tile reveal" href="%s"><img src="%s" alt="%s" loading="lazy"><span>%s<i>%s</i></span></a>'%(URL[lang],IMG,NAME,NAME,ver)
     return s[:m.end()]+tile+s[m.end():]
 def patch_sch_list(s):
     if 'lbl='+LBL in s: return s
     for lang,pat in (('es','https://www.sacoma.es/golf/'),('en','https://www.sacoma.es/en-gb/golf/'),('de','https://www.sacoma.es/de-de/golf/')):
         m=re.search(r'\["'+re.escape(pat)+r'\?lbl=35032847", "[^"]*", "[^"]*"\]',s); assert m,('tile golf',lang)
-        s=s[:m.end()]+', ["%s", "%s", "Luxury"]'%(URL[lang],IMG)+s[m.end():]
+        s=s[:m.end()]+', ["%s", "%s", "%s"]'%(URL[lang],IMG,NAME)+s[m.end():]
     # cabecera propia (titulo, texto, foto) para ?lbl=LUXURY
     import json
-    cfg=', {"s": ["luxury"], "img": "%s", "es": %s, "en": %s, "de": %s}'%(IMG,json.dumps(TXT['es'],ensure_ascii=False),json.dumps(TXT['en'],ensure_ascii=False),json.dumps(TXT['de'],ensure_ascii=False))
+    cfg=', {"s": ["luxury"], "img": "%s", "es": %s, "en": %s, "de": %s}'%(HERO,json.dumps(TXT['es'],ensure_ascii=False),json.dumps(TXT['en'],ensure_ascii=False),json.dumps(TXT['de'],ensure_ascii=False))
     k='}],sg=p.replace(/^\\/(en-gb|de-de)/,"").split("/")[1]||"",ct=null;C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});'
     assert k in s,'ct'
     s=s.replace(k,'}'+cfg+k[1:].replace('C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});','C.forEach(function(c){if(c.s.indexOf(sg)>=0)ct=c});if(/[?&]lbl=%s/.test(location.search))C.forEach(function(c){if(c.s.indexOf("luxury")>=0)ct=c});'%LBL),1)
@@ -58,8 +60,8 @@ THEME_CSS=('<style id="lux-theme">'
  '#slx .sl-on.lux .sl-list{background:%(BG)s!important}'
  '.lux #sl-fx{display:none!important}'
  # cabecera
- '.lux .slh::after{background:linear-gradient(180deg,rgba(255,255,255,0) 40%%,rgba(43,38,32,.55))!important}'
- '.lux .slh .hero-title h1,.lux .slh h1{font-family:%(SERIF)s!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.32em!important;border-left:2px solid %(G)s!important;text-shadow:0 2px 14px rgba(0,0,0,.45)!important;font-size:clamp(28px,3.6vw,46px)!important}'
+ '.lux .slh::after{background:none!important}'
+ '.lux .slh .hero-title h1,.lux .slh h1{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;padding:0!important;margin:0!important}'
  '.lux .slh .cnt{background:rgba(255,255,255,.88)!important;border:1px solid %(G)s!important;color:%(INK)s!important}'
  '.lux .slh .cnt b{color:%(GD)s!important}'
  '.lux .slcap .ld,.lux .slh .ld{font-family:%(SERIF)s!important;font-weight:300!important;font-size:clamp(17px,1.8vw,20px)!important;line-height:1.7!important;text-align:center!important;color:#5a4a30!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}'
@@ -103,10 +105,23 @@ def patch_theme(s):
     i=s.rfind('</style>'); assert i>0
     return s[:i+8]+THEME_CSS+s[i+8:]
 
+def migrate(s):
+    s=s.replace('lbl=35115104">Luxury</a>','lbl=35115104">Premium</a>')
+    s=s.replace('lbl=35115104", "Luxury"]','lbl=35115104", "Premium"]')
+    s=s.replace('alt="Luxury" loading="lazy"><span>Luxury<i>','alt="Premium" loading="lazy"><span>Premium<i>')
+    s=s.replace('luxury-diamante.webp','premium-tile.webp')
+    return s
+def migrate_list(s):
+    s=s.replace('", "https://www.sacoma.es/luxury-diamante.webp", "Luxury"]','", "%s", "Premium"]'%IMG)
+    s=s.replace('{"s": ["luxury"], "img": "https://www.sacoma.es/luxury-diamante.webp"','{"s": ["luxury"], "img": "%s"'%HERO)
+    for l in ('Luxury',):
+        s=s.replace('["Luxury", "Villas, fincas','["Premium", "Villas, fincas').replace('["Luxury", "Villas, country','["Premium", "Villas, country').replace('["Luxury", "Villen,','["Premium", "Villen,')
+    return s
 def main():
     ch=[]
     for f in sorted(glob.glob(os.path.join(D,'*.html'))):
         n=os.path.basename(f); s=open(f,encoding='utf-8').read(); o=s
+        s=migrate_list(s) if n=='sch-list.html' else migrate(s)
         if n=='sch-list.html': s=patch_theme(patch_sch_list(s))
         elif n=='sch-menu.html': s=patch_json(s)
         else:
