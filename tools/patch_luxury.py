@@ -12,9 +12,9 @@ PATH={'es':'inmuebles?lbl='+LBL,'en':'en-gb/properties?lbl='+LBL,'de':'de-de/imm
 IMG='https://www.sacoma.es/premium-tile.webp'
 HERO='https://www.sacoma.es/premium-logo.webp'
 NAME='Premium'
-TXT={'es':['Premium','Villas, fincas y áticos de más de un millón de euros, seleccionados por nuestro equipo en Mallorca.'],
-     'en':['Premium','Villas, country estates and penthouses above one million euros, selected by our team in Mallorca.'],
-     'de':['Premium','Villen, Fincas und Penthäuser ab einer Million Euro, von unserem Team auf Mallorca ausgewählt.']}
+TXT={'es':['Premium','Villas, fincas y áticos Premium, seleccionados para ustedes.'],
+     'en':['Premium','Premium villas, country estates and penthouses, selected for you.'],
+     'de':['Premium','Premium-Villen, Fincas und Penthäuser, für Sie ausgewählt.']}
 GOLF=r'https://www\.sacoma\.es/(?:en-gb/|de-de/)?golf/\?lbl=35032847'
 def lang_of(s):
     m=re.search(r'<html lang="(\w+)"',s); return m.group(1) if m else 'es'
@@ -126,6 +126,7 @@ def migrate(s):
     s=s.replace('luxury-diamante.webp','premium-tile.webp')
     return s
 def migrate_list(s):
+    s=s.replace('Villas, fincas y áticos de más de un millón de euros, seleccionados por nuestro equipo en Mallorca.',TXT['es'][1]).replace('Villas, country estates and penthouses above one million euros, selected by our team in Mallorca.',TXT['en'][1]).replace('Villen, Fincas und Penthäuser ab einer Million Euro, von unserem Team auf Mallorca ausgewählt.',TXT['de'][1])
     o="(isCur(x[0])?' cur':'')+'\" href=\"'+x[0]+'\" title=\""
     if o in s and 'premium-tile\')>-1?\' prm' not in s:
         s=s.replace(o,"(x[1].indexOf('premium-tile')>-1?' prm':'')+"+o,1)
