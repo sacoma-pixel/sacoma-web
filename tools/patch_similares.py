@@ -10,7 +10,11 @@ fe=[r.strip() for r in rules if '.sl-feat' in r and '.sl-dev' not in r]
 txt='\n'.join(fe).replace('#slx .sl-on .sl-feat','#sdx .sd-on .sd-sim').replace('.sl-feat','.sd-sim')
 extra=('#sdx .sd-on .sd-sim .panelContainer>.InnerElement .field{text-align:center!important}'
  '#sdx .sd-on .sd-sim .panelContainer>.InnerElement{text-align:center!important;margin-bottom:8px!important}'
- '#sdx .sd-on .sd-sim .sliderWrap{padding:10px 0 4px!important}')
+ '#sdx .sd-on .sd-sim .sliderWrap{padding:10px 0 4px!important}'
+ '#sdx .sd-on .sd-sim a.propertyItemWrap>.imgWrapper{position:relative!important;overflow:hidden!important;width:100%!important;height:auto!important;aspect-ratio:4/3!important;margin:0!important;padding:0!important;flex:none!important}'
+ '#sdx .sd-on .sd-sim a.propertyItemWrap>.imgWrapper>.imgwrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}'
+ '#sdx .sd-on .sd-sim a.propertyItemWrap>.imgWrapper img.propertyImage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}'
+ '#sdx .sd-on .sd-sim a.propertyItemWrap>.propertyInfo{padding:18px 20px 20px!important}')
 BLOCK='/* similar-as-list */\n'+txt+'\n'+extra+'\n/* /similar-as-list */\n'
 f=os.path.join(R,'sch-detail.html'); s=open(f,encoding='utf-8').read(); o=s
 if '/* similar-as-list */' in s:
