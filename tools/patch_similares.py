@@ -7,6 +7,7 @@ sl=open(os.path.join(R,'sch-list.html'),encoding='utf-8').read()
 css=max(re.findall(r'<style[^>]*>(.*?)</style>',sl,re.S),key=len)
 rules=re.findall(r'(?:@media[^{]*\{(?:[^{}]*\{[^}]*\})+\}|[^{}]+\{[^}]*\})',css)
 fe=[r.strip() for r in rules if '.sl-feat' in r and '.sl-dev' not in r]
+fe=[(r+'}'*(r.count('{')-r.count('}'))) if r.startswith('@media') else r for r in fe]
 txt='\n'.join(fe).replace('#slx .sl-on .sl-feat','#sdx .sd-on .sd-sim').replace('.sl-feat','.sd-sim')
 extra=('#sdx .sd-on .sd-sim .panelContainer>.InnerElement .field{text-align:center!important}'
  '#sdx .sd-on .sd-sim .panelContainer>.InnerElement{text-align:center!important;margin-bottom:8px!important}'
