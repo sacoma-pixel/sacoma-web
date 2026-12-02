@@ -1,0 +1,40 @@
+# Estado de la web sacoma.es — 2 de diciembre de 2026
+
+Documento de relevo: lo que hay publicado, cómo se llegó aquí y lo que queda. Se actualiza al final de cada tanda de trabajo.
+Instrucciones de trabajo: `CLAUDE.md`. Marcha atrás: `RESTAURAR.md`.
+
+## Qué hay publicado ahora
+- **Todo el diseño propio** (portada, Comprar, Vender, Sobre nosotros, Servicios, Testimonios, Contacto, Noticias, Magazine, Herencia, Guías y gastos,
+  zonas, noticias, Historia, Pula Golf, Vinyassa, listados, fichas) en ES/EN/DE, cargado desde GitHub Pages mediante cargadores en eGO.
+- **Teléfono móvil/WhatsApp +34 672 43 82 92** en las 588 páginas (el botón flotante de eGO se cambió en el editor).
+- **Premium** (antes «Luxury»): botón en el menú y mosaico en portada/Comprar; filtra por la etiqueta LUXURY de eGO (id 35115104).
+- **Listados**: promociones con la más barata y la más cara + flecha; /inmuebles de 9 en 9 con contador y flechas; resto de 10 en 10.
+- **Fichas**: «Inmuebles similares» (3 tarjetas con el estilo del listado) en todas, con respaldo propio cuando eGO no trae.
+- **Vinyassa**: página propia con galería del edificio y viviendas con precio y estado (sin fotos por vivienda), contacto en dorado con botones como la web,
+  foto actual del equipo y enlace a Google Maps en Ubicación.
+- **Revista**: la cabecera usa la portada de la última revista. La web sigue con **Publuu**; el visor propio está hecho pero NO activado.
+
+## Cómo se llegó aquí (resumen)
+- **25-26/11** Caída: eGO dejó de servir los archivos propios tras una subida masiva. Se restauró lo nativo (diseño antiguo).
+- **28/11** Reconstrucción con VS Code + GitHub: documentos en Pages, cargadores en eGO, 27 páginas nuevas, redirecciones, listados, fichas y noticias,
+  copia de seguridad y marcha atrás de tres niveles. Teléfono corregido. Vinyassa recuperada con los renders finales.
+- **29-30/11** Etiqueta y botón Premium; ganchos del listado (agrupado y paginación); velocidad de carga; testimonios en móvil.
+- **1/12** Textos «Bauarbeiten zu 92 % abgeschlossen» / «Construction work 92% complete» (listado, portada, Comprar, Vinyassa).
+- **2/12** «Inmuebles similares» en todas las fichas; cabecera de revista con la última portada; visor propio de revista (pendiente de OK);
+  skill `web-sacoma`; Vinyassa: foto del equipo, contacto dorado con botones, mapa.
+
+## Pendientes (decide el propietario)
+1. **Visor de revista** (sustituto gratuito de Publuu): revisar las páginas de prueba (`/revista/prueba-es|en|de.html` en github.io) y dar el OK para activarlo en sacoma.es. Hasta entonces, Publuu. Pasos y marcha atrás en la skill `revista-digital-sacoma`.
+2. **Vídeo de intro de la web** (20 s, copias 1080p/720p y póster aprobados): decidir dónde va (portada/hero) y subir los mp4 y el póster a eGO (acepta vídeo).
+3. **Teléfono antiguo 672 312 089** sigue en la plantilla del newsletter (`WA_NUMBER`) y en el enlace «Chat» de la ficha de Google. El propietario pidió «solo la web»: preguntar antes de tocarlos.
+4. **Trabajo del iMac**: el script `copiar-web-del-imac.command` (en la carpeta `CLAUDE` de iCloud) copia a `CLAUDE/imac-web/` lo que haya allí. Cuando se ejecute, comparar archivo a archivo con `site/` y aplicar solo lo más nuevo (lo publicado manda).
+5. **Fotos por vivienda de Vinyassa** (1A, 2A, 2B, 3A, 4A, dúplex, garaje): no existen; cuando lleguen, volver a poner las galerías por vivienda.
+6. **Favoritos y Comparador**: siguen con el diseño antiguo de eGO (nunca se tocaron).
+7. **Página oculta de prueba** `/prueba-diseno` (id 3173412, sin indexar): borrar desde el panel Páginas cuando ya no haga falta para vistas previas.
+8. **«Inmuebles similares»**: actualizar `tools/data/similares.json` cuando entren o salgan inmuebles (instrucciones en `tools/data/LEEME.md`).
+
+## Cuidado con
+- Varios chats pueden usar este repo. `git status` antes; `git add` de rutas concretas; nunca `git add -A`.
+- Un fallo de sintaxis en la configuración de `sch-list.html` desactiva todo el listado sin avisar: validar con JavaScriptCore (`/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc`).
+- Con el navegador oculto, eGO no ejecuta sus scripts de cabecera ni publica: ver `CLAUDE.md` §3.
+- La caché de Pages es de 10 minutos; los cargadores llevan `?v=` solo como ayuda.
