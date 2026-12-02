@@ -19,7 +19,10 @@ extra=('#sdx .sd-on .sd-sim .panelContainer>.InnerElement .field{text-align:cent
  '#sdx .sd-on .sd-sim .propertyItem a.propertyItemWrap{padding:0!important;gap:0!important}'
  '#sdx .sd-on .sd-sim .favorite,#sdx .sd-on .sd-sim .compare{display:none!important}'
  '#sdx .sd-on .sd-sim .propertyBusiness,#sdx .sd-on .sd-sim .sl-more{display:none!important}'
- '#sdx .sd-on .sd-sim .sliderWrap>.propertyItem:nth-child(n+4){display:none!important}')
+ '#sdx .sd-on .sd-sim .sliderWrap>.propertyItem:nth-child(n+4){display:none!important}'
+ '#sdx .sd-on .sd-sim .sd-st{position:absolute;z-index:2;color:#fff;font:600 12px/1 Montserrat,Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,#ddb75a,#ffdf82);pointer-events:none}'
+ '#sdx .sd-on .sd-sim .sd-st-b{left:0;bottom:0;padding:9px 16px}'
+ '#sdx .sd-on .sd-sim .sd-st-d{left:-34px;top:20px;width:150px;padding:7px 0;text-align:center;transform:rotate(-45deg)}')
 BLOCK='/* similar-as-list */\n'+txt+'\n'+extra+'\n/* /similar-as-list */\n'
 f=os.path.join(R,'sch-detail.html'); s=open(f,encoding='utf-8').read(); o=s
 if '/* similar-as-list */' in s:
@@ -46,24 +49,33 @@ if 'function simFill' not in s2:
     s2=s2.replace(K,K+JS,1)
 if s2!=o2: open(f,'w',encoding='utf-8').write(s2); print('simFill anadido')
 
-# --- respaldo: si eGO no trae inmuebles similares para una ficha, se eligen aqui (mismo municipio/tipo/precio) a partir del listado vivo ---
-JS_FB=('function simRender(sec,pc,id,P,doc){var me=null;P.forEach(function(o){if(String(o.ID)===id)me=o});function pr(o){try{return o.PropertyBusiness[0].Prices[0].PriceValue||0}catch(e){return 0}}'
- 'var pm=me?pr(me):0,C=P.filter(function(o){return String(o.ID)!==id}).map(function(o){var s=0;if(me){if(o.MunicipalityID&&o.MunicipalityID===me.MunicipalityID)s+=3;if(o.ParishID&&o.ParishID===me.ParishID)s+=2;if(o.ZoneID&&o.ZoneID===me.ZoneID)s+=1;if(o.MasterTypeID===me.MasterTypeID)s+=4;if(o.TypeID===me.TypeID)s+=1;var q=pr(o);if(pm&&q)s+=Math.max(0,3-Math.abs(Math.log(q/pm))*4);s-=Math.abs((o.Rooms||0)-(me.Rooms||0))*.3}return {o:o,s:s}}).sort(function(a,b){return b.s-a.s});'
- 'var pick=[],dev={};for(var i=0;i<C.length&&pick.length<3;i++){var d=C[i].o.DevelopmentID;if(d){if(dev[d])continue;dev[d]=1}pick.push(String(C[i].o.ID))}'
- 'var its=doc.querySelectorAll(".propertyItem"),wrap=document.createElement("div");wrap.className="sliderWrap";'
- 'pick.forEach(function(k){for(var j=0;j<its.length;j++){var a=its[j].querySelector(\'a[href*="/inmueble/"],a[href*="/property/"],a[href*="/immobilie/"]\');if(a&&(a.getAttribute("href").match(/(\\d+)\\/?$/)||[])[1]===k){var c=document.importNode(its[j],true);c.classList.remove("sl-hid","sl-off");[].forEach.call(c.querySelectorAll(".sl-more"),function(x){x.remove()});'
- '[].forEach.call(c.querySelectorAll("img"),function(im){var u=im.getAttribute("src")||im.getAttribute("data-sl-s")||im.getAttribute("data-imgthumb");if(u)im.setAttribute("src",u);im.removeAttribute("data-sl-s")});wrap.appendChild(c);break}}});'
- 'if(!wrap.children.length)return;[].forEach.call(pc.querySelectorAll(".shop-empty-list,.storeLoading"),function(x){x.style.display="none"});pc.appendChild(wrap);var q=pc.parentElement;while(q&&q!==document.body){q.style.setProperty("height","auto","important");q.style.setProperty("min-height","0","important");if(getComputedStyle(q).overflow==="hidden")q.style.setProperty("overflow","visible","important");if(q===sec)break;q=q.parentElement}simFill();[400,1500,3500].forEach(function(ms){setTimeout(simFill,ms)})}'
- 'function simFb(){var sec=document.querySelector(".sd-sim");if(!sec||sec.__fb)return;var pc=sec.querySelector(".panelContainer");if(!pc||pc.querySelector(".propertyItem"))return;var m=location.pathname.match(/\\/(\\d+)\\/?$/);if(!m)return;sec.__fb=1;var id=m[1],p=location.pathname.toLowerCase(),L=p.indexOf("/en-gb")===0?"/en-gb/properties":p.indexOf("/de-de")===0?"/de-de/immobilien":"/inmuebles";'
- 'var f=document.createElement("iframe");f.src=L;f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:absolute;left:-10000px;top:0;width:1200px;height:800px;border:0;visibility:hidden";document.body.appendChild(f);var n=0,iv=setInterval(function(){n++;var w=null;try{w=f.contentWindow}catch(e){}'
- 'if(n>60||!w){clearInterval(iv);f.remove();return}if(!w.__slP||!w.__slP.Properties||!f.contentDocument||f.contentDocument.querySelectorAll(".propertyItem").length<5)return;clearInterval(iv);try{if(!pc.querySelector(".propertyItem"))simRender(sec,pc,id,w.__slP.Properties,f.contentDocument)}catch(e){}f.remove()},500)}'
- '[3500,7000].forEach(function(ms){setTimeout(simFb,ms)});')
+# --- respaldo: si eGO no trae inmuebles similares, se eligen aqui desde similares.json (municipio, tipo, precio, habitaciones) ---
+# Los datos van en docs/similares.json (tools/data/LEEME.md). Se descartan los inmuebles que ya no estan en el sitemap vivo.
+JS_FB=('function simData(){return window.__simD||(window.__simD=fetch("https://sacoma-pixel.github.io/sacoma-web/similares.json").then(function(r){return r.json()}))}'
+ 'function simLive(){return window.__simL||(window.__simL=fetch("/sitemap-es-es.xml",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var s={},m,re=/\\/(\\d+)<\\/loc>/g;while(m=re.exec(t))s[m[1]]=1;return Object.keys(s).length>20?s:null}).catch(function(){return null}))}'
+ 'function simEsc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}'
+ 'function simCard(p,t,pre){var u=pre+t[0],st=(t[7]||"").split("|").filter(Boolean),ex="",bar="";st.forEach(function(x){if(/EXCLUS/i.test(x))ex=x;else if(!bar)bar=x});'
+ 'var li=function(c,ic,v,u2){return v?\'<li class="detailItem \'+c+\'"><i class="egoiconfont \'+ic+\'"></i><span class="value">\'+simEsc(v)+(u2?\' <span style="font-size:10px">m\\u00b2</span>\':"")+"</span></li>":""};'
+ 'return \'<div class="propertyItem InnerElement"><div class="elementBorder BoxStyle"><div class="elementContainer ContainerStyle"><a class="propertyItemWrap propertyItemInner interactive" href="\'+simEsc(u)+\'" title="\'+simEsc(t[1])+\'"><div class="imgWrapper stickerMarkerPoint"><div class="imgwrap"><img class="propertyImage" loading="lazy" alt="\'+simEsc(t[1])+\'" src="https://images.egorealestate.com/Z512x384/\'+simEsc(p[2])+\'"></div>\'+(ex?\'<div class="sd-st sd-st-d">\'+simEsc(ex)+"</div>":"")+(bar?\'<div class="sd-st sd-st-b">\'+simEsc(bar)+"</div>":"")+"</div>"'
+ '+\'<div class="propertyInfo"><div class="propertyReference"><span>Ref.</span> \'+simEsc(p[1])+\'</div><h2 class="propertyTitle"><span class="box-title">\'+simEsc(t[1])+\'</span><span class="box-natTIP"><span class="box-nat">\'+simEsc(t[2])+\'</span><span class="box-tip">\'+simEsc(t[3])+"</span></span></h2>"'
+ '+\'<h3 class="propertyLocation"><span class="loc-level-3">\'+simEsc(t[4])+\'</span><span class="loc-level-4"><span class="loc-level-sep"> &gt; </span>\'+simEsc(t[5])+"</span></h3>"'
+ '+\'<div class="salesInfo"><div class="propertyPrice">\'+simEsc(t[6])+\'</div></div><div class="icons"><ul class="detailWrapper">\'+li("ROOMS","egoiconfont-quartos",p[3])+li("BATHS","egoiconfont-chuveiro",p[4])+li("GARAGE","egoiconfont-garage1",p[5])+li("AREA","egoiconfont-area_imovel_new",p[6],1)+li("grossarea","egoiconfont-pe_direito",p[7],1)+li("area-only-land","egoiconfont-field",p[8],1)+"</ul></div></div></a></div></div></div>"}'
+ 'function simRender(sec,pc,id,D,L){var lang=location.pathname.toLowerCase().indexOf("/en-gb")===0?"en":location.pathname.toLowerCase().indexOf("/de-de")===0?"de":"es",pre={es:"/inmueble/",en:"/en-gb/property/",de:"/de-de/immobilie/"}[lang],T=D[lang]||D.es,P=D.p;'
+ 'var me=null;P.forEach(function(o){if(String(o[0])===id)me=o});var pm=me?me[15]:0;'
+ 'var C=P.filter(function(o){return String(o[0])!==id&&T[o[0]]&&(!L||L[o[0]])}).map(function(o){var s=0;if(me){if(o[9]&&o[9]===me[9])s+=3;if(o[10]&&o[10]===me[10])s+=2;if(o[11]&&o[11]===me[11])s+=1;if(o[12]===me[12])s+=4;if(o[13]===me[13])s+=1;if(pm&&o[15])s+=Math.max(0,3-Math.abs(Math.log(o[15]/pm))*4);s-=Math.abs((o[16]||0)-(me[16]||0))*.3}return {o:o,s:s}}).sort(function(a,b){return b.s-a.s});'
+ 'var h="",n=0,dev={};for(var i=0;i<C.length&&n<3;i++){var o=C[i].o;if(o[14]){if(dev[o[14]])continue;dev[o[14]]=1}h+=simCard(o,T[o[0]],pre);n++}if(!n)return;'
+ 'var wrap=document.createElement("div");wrap.className="sliderWrap";wrap.innerHTML=h;[].forEach.call(pc.querySelectorAll(".shop-empty-list,.storeLoading"),function(x){x.style.display="none"});pc.appendChild(wrap);'
+ 'var q=pc.parentElement;while(q&&q!==document.body){q.style.setProperty("height","auto","important");q.style.setProperty("min-height","0","important");if(getComputedStyle(q).overflow==="hidden")q.style.setProperty("overflow","visible","important");if(q===sec)break;q=q.parentElement}'
+ 'simFill();[400,1500,3500].forEach(function(ms){setTimeout(simFill,ms)})}'
+ 'function simFb(){var sec=document.querySelector(".sd-sim");if(!sec||sec.__fb)return;var pc=sec.querySelector(".panelContainer");if(!pc||pc.querySelector(".propertyItem"))return;var m=location.pathname.match(/\\/(\\d+)\\/?$/);if(!m)return;sec.__fb=1;'
+ 'Promise.all([simData(),simLive()]).then(function(r){if(!pc.querySelector(".propertyItem"))simRender(sec,pc,m[1],r[0],r[1])}).catch(function(){})}'
+ 'simData();simLive();[1800,4000].forEach(function(ms){setTimeout(simFb,ms)});')
 f=os.path.join(R,'sch-detail.html'); s3=open(f,encoding='utf-8').read(); o3=s3
-K2='document.addEventListener("load",simFill,true);'
 import re as _re
-if 'function simFb' in s3:
-    s3=_re.sub(r'function simRender.*?\[3500,7000\]\.forEach\(function\(ms\)\{setTimeout\(simFb,ms\)\}\);',lambda m:JS_FB,s3,count=1,flags=_re.S)
+K2='document.addEventListener("load",simFill,true);'
+if 'function simRender' in s3:
+    s3=_re.sub(r'function simData\(\).*?setTimeout\(simFb,ms\)\}\);|function simRender.*?\[3500,7000\]\.forEach\(function\(ms\)\{setTimeout\(simFb,ms\)\}\);',lambda m:JS_FB,s3,count=1,flags=_re.S)
 else:
     assert K2 in s3
     s3=s3.replace(K2,K2+JS_FB,1)
-if s3!=o3: open(f,'w',encoding='utf-8').write(s3); print('respaldo similares anadido')
+if s3!=o3: open(f,'w',encoding='utf-8').write(s3); print('respaldo similares (json) actualizado')

@@ -54,3 +54,7 @@ MM={i:list(mapa.PAGES[k]) for i,k in M.items()}
 noticia='<script>(function(){var M=%s,p=location.pathname.toLowerCase(),id=(p.match(/\\/(\\d+)\\/?$/)||[])[1],i=p.indexOf("/en-gb")===0?1:p.indexOf("/de-de")===0?2:0,N=["/noticias","/en-gb/news","/de-de/news"];location.replace(id&&M[id]?M[id][i]:N[i])})();</script>'%json.dumps(MM,separators=(',',':'))
 for nm,txt in (('_listado',listado),('_ficha',ficha),('_noticia-detalle',noticia)):
     open(os.path.join(DOCS,'loaders',nm+'.txt'),'w',encoding='utf-8').write(txt+'\n'); print(nm,len(txt),'bytes')
+
+# datos de "Inmuebles similares" (respaldo): tools/data/similares.json -> docs/similares.json
+import shutil
+shutil.copy(os.path.join(be.ROOT,"tools","data","similares.json"),os.path.join(DOCS,"similares.json")); print("similares.json copiado")
