@@ -13,4 +13,6 @@ for f, l in (('revista-sacoma.html', 'es'), ('magazine-sacoma.html', 'en'), ('ma
         s = re.sub(r'<a class="flip-open"[^>]*>.*?</a>', '', s, flags=re.S)       # el velo "Abrir la revista" tapaba el visor
         s = s.replace('<iframe src="' + FLIP + '"', '<iframe src="' + V + '?l=' + l + '"')
         s = s.replace(FLIP, V)
+        if 'sacomaRevistaH' not in s:    # el visor avisa de su altura ideal (alto de la revista) y se ajusta el iframe
+            s = s.replace('</main>', '<script>addEventListener("message",function(e){var d=e.data,f=document.querySelector("#visor iframe");if(!d||!d.sacomaRevistaH||!f||f.contentWindow!==e.source)return;f.style.setProperty("min-height","0","important");f.style.setProperty("height",Math.min(d.sacomaRevistaH,Math.max(innerHeight-90,420))+"px","important")})</script></main>', 1)
     if s != o: open(p, 'w', encoding='utf-8').write(s); print('parcheado', f)

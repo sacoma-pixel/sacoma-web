@@ -70,8 +70,14 @@ function info(){var n=pf.getCurrentPageIndex(),c=pf.getPageCount();
   var a=n+1,b=two?n+2:null; pg.textContent=t.page+' '+a+(b?'–'+b:'')+' '+t.of+' '+c;
   var ls=pf.getOrientation()==='landscape';el.style.transform=ls&&n===0?'translateX(-25%)':ls&&n>=c-1?'translateX(25%)':'none';
   prev.disabled=bp.disabled=n===0; next.disabled=bn.disabled=n>=c-1||(two&&n+1>=c-1)}
-pf.on('init',function(){document.getElementById('load').style.display='none';info()});
-pf.on('flip',info); pf.on('changeOrientation',info); pf.on('changeState',info);
+// altura ajustada al libro: se avisa a la pagina que contiene el visor (iframe) para que lo deje justo al alto de la revista
+var stage=document.getElementById('stage'),barEl=document.getElementById('bar'),lastH=0;
+function report(){if(window.parent===window)return;var cs=getComputedStyle(stage),sw=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
+  pw=pf.getOrientation()==='landscape'?sw/2:sw,h=Math.ceil(pw*842/595+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+barEl.offsetHeight+2);
+  if(Math.abs(h-lastH)>2){lastH=h;window.parent.postMessage({sacomaRevistaH:h},'*')}}
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(report,250)});
+pf.on('init',function(){document.getElementById('load').style.display='none';info();report()});
+pf.on('flip',info); pf.on('changeOrientation',function(){info();setTimeout(report,50)}); pf.on('changeState',info);
 setTimeout(function(){document.getElementById('load').style.display='none'},4000);
 prev.onclick=document.getElementById('bprev').onclick=function(){pf.flipPrev()};next.onclick=document.getElementById('bnext').onclick=function(){pf.flipNext()};
 document.getElementById('b-first').onclick=function(){pf.turnToPage(0)};
