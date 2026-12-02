@@ -61,7 +61,9 @@ var q=(location.search.match(/[?&]l=(es|en|de)/)||[])[1]||(document.referrer.mat
 var L=q==='en-gb'?'en':q==='de-de'?'de':(q||'es'), t=T[L]||T.es; document.documentElement.lang=L;
 [].forEach.call(document.querySelectorAll('[data-t]'),function(e){e.textContent=t[e.getAttribute('data-t')]});
 ['prev','bprev'].forEach(function(i){document.getElementById(i).setAttribute('aria-label',t.prev)});['next','bnext'].forEach(function(i){document.getElementById(i).setAttribute('aria-label',t.next)});
-var el=document.getElementById('book'), pf=new St.PageFlip(el,{width:595,height:842,size:'stretch',minWidth:200,maxWidth:1400,minHeight:280,maxHeight:2000,showCover:true,maxShadowOpacity:.4,flippingTime:800,mobileScrollSupport:false,usePortrait:true,startZIndex:0,autoSize:true,drawShadow:true,swipeDistance:25,clickEventForward:true,useMouseEvents:true,showPageCorners:true});
+var st0=document.getElementById('stage'),cs0=getComputedStyle(st0),avail=Math.max(240,st0.clientWidth-parseFloat(cs0.paddingLeft)-parseFloat(cs0.paddingRight)),
+    MINW=Math.min(avail,420);      // por debajo de ~840 px de ancho se muestra UNA pagina (los pliegos de dos paginas quedarian ilegibles)
+var el=document.getElementById('book'), pf=new St.PageFlip(el,{width:595,height:842,size:'stretch',minWidth:MINW,maxWidth:1400,minHeight:280,maxHeight:2000,showCover:true,maxShadowOpacity:.4,flippingTime:800,mobileScrollSupport:false,usePortrait:true,startZIndex:0,autoSize:true,drawShadow:true,swipeDistance:25,clickEventForward:true,useMouseEvents:true,showPageCorners:false});
 // carga de las imagenes (las paginas son imagenes ya recortadas a A4)
 var imgs=SRC.map(function(s){var im=new Image();im.src=s;im.alt='';return im});
 pf.loadFromImages(SRC);
