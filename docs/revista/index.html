@@ -28,11 +28,12 @@ body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 /* lupa: ampliar la pagina */
 #zoom{position:fixed;inset:0;background:rgba(20,20,20,.92);z-index:50;display:none;flex-direction:column}
 #zoom.on{display:flex}
-#zbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:12px;gap:12px}
-#zbody img{flex:none;height:auto;width:min(1310px,100%);max-width:none;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.5)}
-#zbody.two img{width:min(1310px,calc(50% - 6px))}
-#zbar{flex:none;display:flex;justify-content:center;gap:8px;padding:10px;background:#111}
+#zbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;text-align:center}
+#zbody img{display:block;margin:0 auto;height:auto;max-width:none;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.5)}
+#zlab{color:#ddd;font:600 13px/36px inherit;font-family:inherit;min-width:92px}
+#zbar{flex:none;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;background:#111}
 #zbar button{font:600 13px/1 inherit;font-family:inherit;height:36px;padding:0 16px;border-radius:18px;border:0;background:#fff;color:#222;cursor:pointer}
+#zbar button.z{width:36px;padding:0;font-size:20px}
 #zbar button.x{background:var(--or);color:#fff}
 @media (max-width:640px){#bar .bn{display:inline-flex}#stage{padding:6px 6px}.nav{display:none}#bar button span,#bar a span{display:none}#bar button,#bar a{padding:0 12px}#bar .pri span{display:inline}}
 </style>
@@ -46,7 +47,7 @@ body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
   <button id="b-full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-t="full"></span></button>
   <a class="pri" id="b-pdf" href="revista.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-t="pdf"></span></a>
 </div>
-<div id="zoom"><div id="zbody"></div><div id="zbar"><button id="zp" data-t="prev"></button><button id="zn" data-t="next"></button><button class="x" id="zx" data-t="close"></button></div></div>
+<div id="zoom"><div id="zbody"></div><div id="zbar"><button id="zp" data-t="prev"></button><span id="zlab"></span><button id="zn" data-t="next"></button><button class="z" id="zm" aria-label="-">&minus;</button><button class="z" id="zpl" aria-label="+">+</button><button class="x" id="zx" data-t="close"></button></div></div>
 <script src="page-flip.js"></script>
 <script>
 (function(){
@@ -82,20 +83,29 @@ setTimeout(function(){document.getElementById('load').style.display='none'},4000
 prev.onclick=document.getElementById('bprev').onclick=function(){pf.flipPrev()};next.onclick=document.getElementById('bnext').onclick=function(){pf.flipNext()};
 document.getElementById('b-first').onclick=function(){pf.turnToPage(0)};
 document.addEventListener('keydown',function(e){
-  if(zo.classList.contains('on')){if(e.key==='Escape')zclose();if(e.key==='ArrowRight')zstep(1);if(e.key==='ArrowLeft')zstep(-1);return}
+  if(zo.classList.contains('on')){if(e.key==='Escape')zclose();if(e.key==='ArrowRight')zstep(1);if(e.key==='ArrowLeft')zstep(-1);if(e.key==='+'||e.key==='=')zzoom(1);if(e.key==='-')zzoom(-1);return}
   if(e.key==='ArrowRight')pf.flipNext();else if(e.key==='ArrowLeft')pf.flipPrev();else if(e.key==='Home')pf.turnToPage(0);else if(e.key==='End')pf.turnToPage(PAGES-1)});
 // pantalla completa
 var fb=document.getElementById('b-full');
 function fs(){var d=document,r=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(r.requestFullscreen||r.webkitRequestFullscreen||function(){}).call(r)}}
 fb.onclick=fs; if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){fb.style.display='none'}
-// ampliar: la pagina (o las dos) a tamano grande, con desplazamiento
-var zo=document.getElementById('zoom'),zb=document.getElementById('zbody'),zi=0;
-function zshow(){var c=pf.getPageCount(),two=zi>0&&zi<c-1&&(zi%2===1)&&window.innerWidth>900;zb.className=two?'two':'';zb.innerHTML='';
-  var add=function(i){var im=document.createElement('img');im.src=SRC[i];im.alt=t.page+' '+(i+1);zb.appendChild(im)};add(zi);if(two)add(zi+1);zb.scrollTop=0}
-function zstep(d){var c=pf.getPageCount(),step=(window.innerWidth>900&&zi>0&&zi<c-1&&zi%2===1)?2:1;if(d<0)step=(window.innerWidth>900&&zi>2&&zi%2===1)?2:1;
-  zi=Math.max(0,Math.min(c-1,zi+d*step));if(window.innerWidth>900&&zi>0&&zi%2===0&&zi<c-1)zi-=1;zshow()}
-function zclose(){zo.classList.remove('on')}
-document.getElementById('b-zoom').onclick=function(){zi=pf.getCurrentPageIndex();zo.classList.add('on');zshow()};
+// ampliar: UNA pagina en alta resolucion (hNN.webp, 2480 px) con zoom + / - y desplazamiento
+var HI=SRC.map(function(x){return x.replace('p','h')});
+var zo=document.getElementById('zoom'),zb=document.getElementById('zbody'),zl=document.getElementById('zlab'),zi=0,zz=1,ZS=[1,1.5,2,3],zfs=false;
+function zw(){return Math.round(Math.min(window.innerWidth-24,1000)*zz)}
+function zshow(){zb.innerHTML='';var im=new Image();im.alt=t.page+' '+(zi+1);im.style.width=zw()+'px';im.src=SRC[zi];zb.appendChild(im);
+  var hi=new Image();hi.onload=function(){if(zb.firstChild===im)im.src=hi.src};hi.src=HI[zi];zb.scrollTop=0;zl.textContent=t.page+' '+(zi+1)+' '+t.of+' '+PAGES}
+function zstep(d){zi=Math.max(0,Math.min(PAGES-1,zi+d));zshow()}
+function zzoom(d){zz=ZS[Math.max(0,Math.min(ZS.length-1,ZS.indexOf(zz)+d))];var im=zb.firstChild;if(im)im.style.width=zw()+'px'}
+function zclose(){zo.classList.remove('on');if(zfs){zfs=false;var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}}}}
+function zopen(i){zi=i;zz=1;zo.classList.add('on');zshow();
+  if(window.parent!==window){var r=zo.requestFullscreen||zo.webkitRequestFullscreen;   // dentro de la pagina: pantalla completa; si el navegador no lo permite (iPhone), se abre en pestana nueva
+    if(r){try{var pr=r.call(zo);zfs=true;if(pr&&pr.catch)pr.catch(function(){zfs=false})}catch(e){zfs=false}}
+    else{zclose();window.open(location.pathname+'?l='+L+'&zoom='+(i+1),'_blank')}}}
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){if(zfs&&!(document.fullscreenElement||document.webkitFullscreenElement)){zfs=false;zo.classList.remove('on')}})});
+document.getElementById('b-zoom').onclick=function(){zopen(pf.getCurrentPageIndex())};
+var zq=(location.search.match(/[?&]zoom=(\d+)/)||[])[1];if(zq){zopen(Math.max(0,Math.min(PAGES-1,+zq-1)))}
+document.getElementById('zm').onclick=function(){zzoom(-1)};document.getElementById('zpl').onclick=function(){zzoom(1)};
 document.getElementById('zp').onclick=function(){zstep(-1)};document.getElementById('zn').onclick=function(){zstep(1)};document.getElementById('zx').onclick=zclose;
 })();
 </script>
