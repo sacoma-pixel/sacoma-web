@@ -20,6 +20,7 @@ extra=('#sdx .sd-on .sd-sim .panelContainer>.InnerElement .field{text-align:cent
  '#sdx .sd-on .sd-sim .favorite,#sdx .sd-on .sd-sim .compare{display:none!important}'
  '#sdx .sd-on .sd-sim .propertyBusiness,#sdx .sd-on .sd-sim .sl-more{display:none!important}'
  '#sdx .sd-on .sd-sim .sliderWrap>.propertyItem:nth-child(n+4){display:none!important}'
+ '#sdx .sd-on .sd-sim .sliderWrap{align-items:stretch!important}#sdx .sd-on .sd-sim .sliderWrap>.propertyItem:not(:nth-child(n+4)){display:flex!important}#sdx .sd-on .sd-sim .sliderWrap>.propertyItem>.elementBorder{flex:1 1 auto!important;height:auto!important;min-width:0}'
  '#sdx .sd-on .sd-sim .sd-st{position:absolute;z-index:2;color:#fff;font:600 12px/1 Montserrat,Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,#ddb75a,#ffdf82);pointer-events:none}'
  '#sdx .sd-on .sd-sim .sd-st-b{left:0;bottom:0;padding:9px 16px}'
  '#sdx .sd-on .sd-sim .sd-st-d{left:-34px;top:20px;width:150px;padding:7px 0;text-align:center;transform:rotate(-45deg)}')
