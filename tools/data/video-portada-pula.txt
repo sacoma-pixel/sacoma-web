@@ -1,0 +1,6 @@
+Video de portada anterior (resort Pula Golf, vista aerea). NO borrar de la biblioteca de medios de eGO.
+Sustituido en la portada por la intro de Sa Coma el 2026-12-02 (a peticion del propietario: "sustituyendo el de Pula pero no lo elimines").
+Para volver a ponerlo: python3 tools/patch_intro_video.py --pula
+poster : https://media.egorealestate.com/ORIGINAL/58c4/3e07005a-f675-46bb-ba98-dd61f95b58c4.jpg
+movil  : https://media.egorealestate.com/ORIGINAL/fbc4/b954f9ff-ed4c-4e7a-81af-8e0ec9fcfbc4.mp4   (pantallas <= 760 px)
+escrit.: https://media.egorealestate.com/ORIGINAL/4515/03064aa2-263b-485b-9d08-e3d8943f4515.mp4
