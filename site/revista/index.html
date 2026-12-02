@@ -23,13 +23,14 @@ body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 #bar svg{width:16px;height:16px}
 #bar .bn{display:none}
 #pg{min-width:84px;text-align:center;font-weight:600;font-size:13px;color:#666}
-.st-page img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.page{background:#fff;overflow:hidden}
+.page img,.zp img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.zp{position:relative;margin:0 auto;background:#fff;aspect-ratio:595.28/841.89;box-shadow:0 4px 30px rgba(0,0,0,.5)}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#888;z-index:4;background:var(--soft)}
 /* lupa: ampliar la pagina */
 #zoom{position:fixed;inset:0;background:rgba(20,20,20,.92);z-index:50;display:none;flex-direction:column}
 #zoom.on{display:flex}
 #zbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;text-align:center}
-#zbody img{display:block;margin:0 auto;height:auto;max-width:none;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.5)}
 #zlab{color:#ddd;font:600 13px/36px inherit;font-family:inherit;min-width:92px}
 #zbar{flex:none;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;background:#111}
 #zbar button{font:600 13px/1 inherit;font-family:inherit;height:36px;padding:0 16px;border-radius:18px;border:0;background:#fff;color:#222;cursor:pointer}
@@ -51,7 +52,8 @@ body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 <script src="page-flip.js"></script>
 <script>
 (function(){
-var PAGES=20, SRC=[]; for(var i=1;i<=PAGES;i++) SRC.push('p'+(i<10?'0':'')+i+'.webp');
+var PAGES=20;
+function F(pre,n,ext){return pre+(n<10?'0':'')+n+ext}   // nNN.webp fondo sin texto, sNN.svg texto vectorial (nitido a cualquier zoom, como Publuu), zNN.webp fondo en alta resolucion
 var T={
  es:{first:'Portada',zoom:'Ampliar',full:'Pantalla completa',pdf:'Descargar PDF',prev:'Anterior',next:'Siguiente',close:'Cerrar',page:'Página',of:'de',exit:'Salir'},
  en:{first:'Cover',zoom:'Enlarge',full:'Full screen',pdf:'Download PDF',prev:'Previous',next:'Next',close:'Close',page:'Page',of:'of',exit:'Exit'},
@@ -65,8 +67,9 @@ var st0=document.getElementById('stage'),cs0=getComputedStyle(st0),avail=Math.ma
     MINW=Math.min(avail,420);      // por debajo de ~840 px de ancho se muestra UNA pagina (los pliegos de dos paginas quedarian ilegibles)
 var el=document.getElementById('book'), pf=new St.PageFlip(el,{width:595,height:842,size:'stretch',minWidth:MINW,maxWidth:1400,minHeight:280,maxHeight:2000,showCover:true,maxShadowOpacity:.4,flippingTime:800,mobileScrollSupport:false,usePortrait:true,startZIndex:0,autoSize:true,drawShadow:true,swipeDistance:25,clickEventForward:true,useMouseEvents:true,showPageCorners:false});
 // carga de las imagenes (las paginas son imagenes ya recortadas a A4)
-var imgs=SRC.map(function(s){var im=new Image();im.src=s;im.alt='';return im});
-pf.loadFromImages(SRC);
+var holder=document.createElement('div');holder.hidden=true;document.body.appendChild(holder);var pages=[];
+for(var n=1;n<=PAGES;n++){var d=document.createElement('div');d.className='page';d.innerHTML='<img src="'+F('n',n,'.webp')+'" alt=""><img src="'+F('s',n,'.svg')+'" alt="">';holder.appendChild(d);pages.push(d)}
+pf.loadFromHTML(pages);
 var bp=document.getElementById('bprev'),bn=document.getElementById('bnext'),pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
 function info(){var n=pf.getCurrentPageIndex(),c=pf.getPageCount();
   var two=pf.getOrientation()==='landscape'&&n>0&&n<c-1&&(n%2===1);
@@ -92,13 +95,13 @@ var fb=document.getElementById('b-full');
 function fs(){var d=document,r=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(r.requestFullscreen||r.webkitRequestFullscreen||function(){}).call(r)}}
 fb.onclick=fs; if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){fb.style.display='none'}
 // ampliar: UNA pagina en alta resolucion (hNN.webp, 2480 px) con zoom + / - y desplazamiento
-var HI=SRC.map(function(x){return x.replace('p','h')});
+
 var zo=document.getElementById('zoom'),zb=document.getElementById('zbody'),zl=document.getElementById('zlab'),zi=0,zz=1,ZS=[1,1.5,2,3],zfs=false;
 function zw(){return Math.round(Math.min(window.innerWidth-24,1000)*zz)}
-function zshow(){zb.innerHTML='';var im=new Image();im.alt=t.page+' '+(zi+1);im.style.width=zw()+'px';im.src=SRC[zi];zb.appendChild(im);
-  var hi=new Image();hi.onload=function(){if(zb.firstChild===im)im.src=hi.src};hi.src=HI[zi];zb.scrollTop=0;zl.textContent=t.page+' '+(zi+1)+' '+t.of+' '+PAGES}
+function zshow(){zb.innerHTML='';var bx=document.createElement('div');bx.className='zp';bx.style.width=zw()+'px';bx.setAttribute('aria-label',t.page+' '+(zi+1));var bg=new Image();bg.alt='';bg.src=F('n',zi+1,'.webp');var tx=new Image();tx.alt='';tx.src=F('s',zi+1,'.svg');bx.appendChild(bg);bx.appendChild(tx);zb.appendChild(bx);
+  var hi=new Image();hi.onload=function(){if(bg.parentNode)bg.src=hi.src};hi.src=F('z',zi+1,'.webp');zb.scrollTop=0;zl.textContent=t.page+' '+(zi+1)+' '+t.of+' '+PAGES}
 function zstep(d){zi=Math.max(0,Math.min(PAGES-1,zi+d));zshow()}
-function zzoom(d){zz=ZS[Math.max(0,Math.min(ZS.length-1,ZS.indexOf(zz)+d))];var im=zb.firstChild;if(im)im.style.width=zw()+'px'}
+function zzoom(d){zz=ZS[Math.max(0,Math.min(ZS.length-1,ZS.indexOf(zz)+d))];var bx=zb.firstChild;if(bx)bx.style.width=zw()+'px'}
 function zclose(){zo.classList.remove('on');if(zfs){zfs=false;var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}}}}
 function zopen(i){zi=i;zz=1;zo.classList.add('on');zshow();
   if(window.parent!==window){var r=zo.requestFullscreen||zo.webkitRequestFullscreen;   // dentro de la pagina: pantalla completa; si el navegador no lo permite (iPhone), se abre en pestana nueva

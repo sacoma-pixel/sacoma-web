@@ -70,12 +70,12 @@ JS_FB=('function simData(){return window.__simD||(window.__simD=fetch("https://s
  'simFill();[400,1500,3500].forEach(function(ms){setTimeout(simFill,ms)})}'
  'function simFb(){var sec=document.querySelector(".sd-sim");if(!sec||sec.__fb)return;var pc=sec.querySelector(".panelContainer");if(!pc||pc.querySelectorAll(".propertyItem").length>=3)return;var m=location.pathname.match(/\\/(\\d+)\\/?$/);if(!m)return;sec.__fb=1;'
  'Promise.all([simData(),simLive()]).then(function(r){if(pc.querySelectorAll(".propertyItem").length<3)simRender(sec,pc,m[1],r[0],r[1])}).catch(function(){})}'
- 'simData();simLive();[1800,4200].forEach(function(ms){setTimeout(function(){var s2=document.querySelector(".sd-sim");if(s2)s2.__fb=0;simFb()},ms)});')
+ 'simData();simLive();[1800,4200].forEach(function(ms){setTimeout(function(){var s2=document.querySelector(".sd-sim");if(s2)s2.__fb=0;simFb()},ms)});/*simFb-end*/')
 f=os.path.join(R,'sch-detail.html'); s3=open(f,encoding='utf-8').read(); o3=s3
 import re as _re
 K2='document.addEventListener("load",simFill,true);'
 if 'function simRender' in s3:
-    s3=_re.sub(r'function simData\(\).*?setTimeout\(simFb,ms\)\}\);|function simRender.*?\[3500,7000\]\.forEach\(function\(ms\)\{setTimeout\(simFb,ms\)\}\);',lambda m:JS_FB,s3,count=1,flags=_re.S)
+    s3=_re.sub(r'function simData\(\).*?(?:/\*simFb-end\*/|setTimeout\(simFb,ms\)\}\);)|function simRender.*?\[3500,7000\]\.forEach\(function\(ms\)\{setTimeout\(simFb,ms\)\}\);',lambda m:JS_FB,s3,count=1,flags=_re.S)
 else:
     assert K2 in s3
     s3=s3.replace(K2,K2+JS_FB,1)
