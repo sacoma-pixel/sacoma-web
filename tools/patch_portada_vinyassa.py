@@ -14,6 +14,12 @@ HTML = '<div class="hero-center"><p>Vinyassa Collection Palma</p></div>'
 LINKCSS = '.hero-link{position:absolute;inset:0;z-index:4;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}'
 DESTINO = {'inicio-sacoma':'vinyassa-palma.html','home-sacoma':'vinyassa-palma-en.html','startseite-sacoma':'vinyassa-palma-de.html'}
 def link(n): return '<a class="hero-link" href="https://www.sacoma.es/'+DESTINO[n]+'" aria-label="Vinyassa Collection Palma"></a>'
+SUBCSS = ('.hero-title h1 .hero-sub{display:block;margin-top:6px;font-size:.82em;font-weight:600;color:var(--orange,#f78300)!important}'
+          '@media (max-width:760px){section.vhero .hero-title h1 .hero-sub{font-size:11.5px!important;margin-top:3px!important}}')
+SUB = {'inicio-sacoma':'38 años ayudándoles a comprar y vender inmuebles en Mallorca.',
+       'home-sacoma':'38 years helping clients buy and sell property in Mallorca.',
+       'startseite-sacoma':'Seit 38 Jahren begleiten wir Sie beim Kauf und Verkauf von Immobilien auf Mallorca.'}
+def sub(n): return '<span class="hero-sub">'+SUB[n]+'</span>'
 HTML_ANTIGUO = '<div class="hero-center"><p>Vinyassa 6 Palma</p></div>'
 ANCLA_CSS = '.hero-title h1 em{font-style:normal;color:inherit!important}'
 ANCLA_HTML = '</h1></div>\n  </section>\n  <section class="hero-note">'
@@ -21,9 +27,9 @@ quitar = sys.argv[1:] == ["--quitar"]
 site = pathlib.Path(__file__).resolve().parent.parent / "site"
 for n in ("inicio-sacoma", "home-sacoma", "startseite-sacoma"):
     p = site / (n + ".html"); s = p.read_text(encoding="utf-8")
-    s = s.replace(link(n), "").replace(LINKCSS, "").replace(CSS + MOVIL, "").replace(CSS + MOVIL_ANTIGUO, "").replace(CSS, "").replace(HTML, "").replace(HTML_ANTIGUO, "")
+    s = s.replace(sub(n), "").replace(SUBCSS, "").replace(link(n), "").replace(LINKCSS, "").replace(CSS + MOVIL, "").replace(CSS + MOVIL_ANTIGUO, "").replace(CSS, "").replace(HTML, "").replace(HTML_ANTIGUO, "")
     if not quitar:
         assert s.count(ANCLA_CSS) == 1 and s.count(ANCLA_HTML) == 1, n
-        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL + LINKCSS)
-        s = s.replace(ANCLA_HTML, "</h1></div>" + HTML + link(n) + "\n  </section>\n  <section class=\"hero-note\">")
+        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL + LINKCSS + SUBCSS)
+        s = s.replace(ANCLA_HTML, sub(n) + "</h1></div>" + HTML + link(n) + "\n  </section>\n  <section class=\"hero-note\">")
     p.write_text(s, encoding="utf-8"); print(n, "quitado" if quitar else "OK")
