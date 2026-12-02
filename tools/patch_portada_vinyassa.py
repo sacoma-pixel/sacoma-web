@@ -16,6 +16,7 @@ DESTINO = {'inicio-sacoma':'vinyassa-palma.html','home-sacoma':'vinyassa-palma-e
 def link(n): return '<a class="hero-link" href="https://www.sacoma.es/'+DESTINO[n]+'" aria-label="Vinyassa Collection Palma"></a>'
 SUBCSS = ('.hero-title h1 .hero-sub{display:block;margin-top:6px;font-size:.82em;font-weight:600;color:var(--orange,#f78300)!important}'
           '@media (max-width:760px){section.vhero .hero-title h1 .hero-sub{font-size:11.5px!important;margin-top:3px!important}}')
+GRADCSS = '@media (max-width:760px){section.vhero::after{background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.2) 45%,rgba(0,0,0,.62) 100%)!important}}'
 SUB = {'inicio-sacoma':'38 años ayudándoles a comprar y vender inmuebles en Mallorca.',
        'home-sacoma':'38 years helping clients buy and sell property in Mallorca.',
        'startseite-sacoma':'Seit 38 Jahren begleiten wir Sie beim Kauf und Verkauf von Immobilien auf Mallorca.'}
@@ -27,9 +28,9 @@ quitar = sys.argv[1:] == ["--quitar"]
 site = pathlib.Path(__file__).resolve().parent.parent / "site"
 for n in ("inicio-sacoma", "home-sacoma", "startseite-sacoma"):
     p = site / (n + ".html"); s = p.read_text(encoding="utf-8")
-    s = s.replace(sub(n), "").replace(SUBCSS, "").replace(link(n), "").replace(LINKCSS, "").replace(CSS + MOVIL, "").replace(CSS + MOVIL_ANTIGUO, "").replace(CSS, "").replace(HTML, "").replace(HTML_ANTIGUO, "")
+    s = s.replace(sub(n), "").replace(GRADCSS, "").replace(SUBCSS, "").replace(link(n), "").replace(LINKCSS, "").replace(CSS + MOVIL, "").replace(CSS + MOVIL_ANTIGUO, "").replace(CSS, "").replace(HTML, "").replace(HTML_ANTIGUO, "")
     if not quitar:
         assert s.count(ANCLA_CSS) == 1 and s.count(ANCLA_HTML) == 1, n
-        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL + LINKCSS + SUBCSS)
+        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL + LINKCSS + SUBCSS + GRADCSS)
         s = s.replace(ANCLA_HTML, sub(n) + "</h1></div>" + HTML + link(n) + "\n  </section>\n  <section class=\"hero-note\">")
     p.write_text(s, encoding="utf-8"); print(n, "quitado" if quitar else "OK")
