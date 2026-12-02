@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pone 'Vinyassa Collection Palma' centrado sobre el video de la portada (ES inicio, EN home, DE startseite).
-Mismo estilo que el titular (.hero-title h1) pero mas pequeno y centrado. En movil (<=760 px) la portada se ve a ancho completo (16:9). Idempotente.
+Mismo estilo que el titular (.hero-title h1) pero mas pequeno y centrado. En movil (<=760 px) la portada se ve a ancho completo (16:9). Toda la portada es un enlace a la pagina de Vinyassa (ES/EN/DE). Idempotente.
 Uso: python3 tools/patch_portada_vinyassa.py        (poner)   |   --quitar"""
 import sys, pathlib
 CSS = ('.hero-center{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:0 max(var(--gutter,24px),16px);pointer-events:none}'
@@ -11,6 +11,9 @@ MOVIL = ('@media (max-width:760px){section.vhero{min-height:0!important;height:a
 MOVIL_ANTIGUO = ('@media (max-width:760px){.vhero{min-height:0!important;height:auto!important;aspect-ratio:16/9!important;padding:0!important}.vhero video{object-fit:cover!important}'
          '.hero-title{padding-bottom:10px!important}.hero-title h1{font-size:14px!important;line-height:1.25!important;border-left-width:3px!important;padding-left:8px!important}.hero-center p{font-size:17px!important}}')
 HTML = '<div class="hero-center"><p>Vinyassa Collection Palma</p></div>'
+LINKCSS = '.hero-link{position:absolute;inset:0;z-index:4;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+DESTINO = {'inicio-sacoma':'vinyassa-palma.html','home-sacoma':'vinyassa-palma-en.html','startseite-sacoma':'vinyassa-palma-de.html'}
+def link(n): return '<a class="hero-link" href="https://www.sacoma.es/'+DESTINO[n]+'" aria-label="Vinyassa Collection Palma"></a>'
 HTML_ANTIGUO = '<div class="hero-center"><p>Vinyassa 6 Palma</p></div>'
 ANCLA_CSS = '.hero-title h1 em{font-style:normal;color:inherit!important}'
 ANCLA_HTML = '</h1></div>\n  </section>\n  <section class="hero-note">'
@@ -18,9 +21,9 @@ quitar = sys.argv[1:] == ["--quitar"]
 site = pathlib.Path(__file__).resolve().parent.parent / "site"
 for n in ("inicio-sacoma", "home-sacoma", "startseite-sacoma"):
     p = site / (n + ".html"); s = p.read_text(encoding="utf-8")
-    s = s.replace(CSS + MOVIL, "").replace(CSS + MOVIL_ANTIGUO, "").replace(CSS, "").replace(HTML, "").replace(HTML_ANTIGUO, "")
+    s = s.replace(link(n), "").replace(LINKCSS, "").replace(CSS + MOVIL, "").replace(CSS + MOVIL_ANTIGUO, "").replace(CSS, "").replace(HTML, "").replace(HTML_ANTIGUO, "")
     if not quitar:
         assert s.count(ANCLA_CSS) == 1 and s.count(ANCLA_HTML) == 1, n
-        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL)
-        s = s.replace(ANCLA_HTML, "</h1></div>" + HTML + "\n  </section>\n  <section class=\"hero-note\">")
+        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL + LINKCSS)
+        s = s.replace(ANCLA_HTML, "</h1></div>" + HTML + link(n) + "\n  </section>\n  <section class=\"hero-note\">")
     p.write_text(s, encoding="utf-8"); print(n, "quitado" if quitar else "OK")
