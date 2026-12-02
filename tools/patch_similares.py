@@ -18,7 +18,8 @@ extra=('#sdx .sd-on .sd-sim .panelContainer>.InnerElement .field{text-align:cent
  '#sdx .sd-on .sd-sim a.propertyItemWrap>.propertyInfo{padding:18px 20px 20px!important}'
  '#sdx .sd-on .sd-sim .propertyItem a.propertyItemWrap{padding:0!important;gap:0!important}'
  '#sdx .sd-on .sd-sim .favorite,#sdx .sd-on .sd-sim .compare{display:none!important}'
- '#sdx .sd-on .sd-sim .propertyBusiness,#sdx .sd-on .sd-sim .sl-more{display:none!important}')
+ '#sdx .sd-on .sd-sim .propertyBusiness,#sdx .sd-on .sd-sim .sl-more{display:none!important}'
+ '#sdx .sd-on .sd-sim .sliderWrap>.propertyItem:nth-child(n+4){display:none!important}')
 BLOCK='/* similar-as-list */\n'+txt+'\n'+extra+'\n/* /similar-as-list */\n'
 f=os.path.join(R,'sch-detail.html'); s=open(f,encoding='utf-8').read(); o=s
 if '/* similar-as-list */' in s:
