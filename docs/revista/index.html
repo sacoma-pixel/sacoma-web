@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Revista · Inmobiliaria Sa Coma</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--or:#f78300;--ink:#2a2a2a;--soft:#f6f4f1;--line:#e4dfd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--soft);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:10px 54px}
+#book{width:100%;height:100%;transition:transform .5s ease}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5}
+.nav:hover{background:var(--or);color:#fff}.nav[disabled]{opacity:.3;pointer-events:none}
+.nav svg{width:20px;height:20px}
+#prev{left:8px}#next{right:8px}
+#bar{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);flex-wrap:wrap}
+#bar button,#bar a{font:600 13px/1 inherit;font-family:inherit;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
+#bar button:hover,#bar a:hover{border-color:var(--or);color:var(--or)}
+#bar .pri{background:var(--or);border-color:var(--or);color:#fff}#bar .pri:hover{background:#d96f00;color:#fff}
+#bar svg{width:16px;height:16px}
+#bar .bn{display:none}
+#pg{min-width:84px;text-align:center;font-weight:600;font-size:13px;color:#666}
+.st-page img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#888;z-index:4;background:var(--soft)}
+/* lupa: ampliar la pagina */
+#zoom{position:fixed;inset:0;background:rgba(20,20,20,.92);z-index:50;display:none;flex-direction:column}
+#zoom.on{display:flex}
+#zbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:12px;gap:12px}
+#zbody img{flex:none;height:auto;width:min(1310px,100%);max-width:none;background:#fff;box-shadow:0 4px 30px rgba(0,0,0,.5)}
+#zbody.two img{width:min(1310px,calc(50% - 6px))}
+#zbar{flex:none;display:flex;justify-content:center;gap:8px;padding:10px;background:#111}
+#zbar button{font:600 13px/1 inherit;font-family:inherit;height:36px;padding:0 16px;border-radius:18px;border:0;background:#fff;color:#222;cursor:pointer}
+#zbar button.x{background:var(--or);color:#fff}
+@media (max-width:640px){#bar .bn{display:inline-flex}#stage{padding:6px 6px}.nav{display:none}#bar button span,#bar a span{display:none}#bar button,#bar a{padding:0 12px}#bar .pri span{display:inline}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="load">…</div><button class="nav" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="book"></div><button class="nav" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="bar">
+  <button id="b-first" title=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-8 6 8 6z"/></svg><span data-t="first"></span></button>
+  <button class="bn" id="bprev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pg"></span><button class="bn" id="bnext" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="b-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg><span data-t="zoom"></span></button>
+  <button id="b-full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-t="full"></span></button>
+  <a class="pri" id="b-pdf" href="revista.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-t="pdf"></span></a>
+</div>
+<div id="zoom"><div id="zbody"></div><div id="zbar"><button id="zp" data-t="prev"></button><button id="zn" data-t="next"></button><button class="x" id="zx" data-t="close"></button></div></div>
+<script src="page-flip.js"></script>
+<script>
+(function(){
+var PAGES=20, SRC=[]; for(var i=1;i<=PAGES;i++) SRC.push('p'+(i<10?'0':'')+i+'.webp');
+var T={
+ es:{first:'Portada',zoom:'Ampliar',full:'Pantalla completa',pdf:'Descargar PDF',prev:'Anterior',next:'Siguiente',close:'Cerrar',page:'Página',of:'de',exit:'Salir'},
+ en:{first:'Cover',zoom:'Enlarge',full:'Full screen',pdf:'Download PDF',prev:'Previous',next:'Next',close:'Close',page:'Page',of:'of',exit:'Exit'},
+ de:{first:'Titelseite',zoom:'Vergrössern',full:'Vollbild',pdf:'PDF herunterladen',prev:'Zurück',next:'Weiter',close:'Schliessen',page:'Seite',of:'von',exit:'Beenden'}
+};
+var q=(location.search.match(/[?&]l=(es|en|de)/)||[])[1]||(document.referrer.match(/\/(en-gb|de-de)\//)||[])[1];
+var L=q==='en-gb'?'en':q==='de-de'?'de':(q||'es'), t=T[L]||T.es; document.documentElement.lang=L;
+[].forEach.call(document.querySelectorAll('[data-t]'),function(e){e.textContent=t[e.getAttribute('data-t')]});
+['prev','bprev'].forEach(function(i){document.getElementById(i).setAttribute('aria-label',t.prev)});['next','bnext'].forEach(function(i){document.getElementById(i).setAttribute('aria-label',t.next)});
+var el=document.getElementById('book'), pf=new St.PageFlip(el,{width:595,height:842,size:'stretch',minWidth:200,maxWidth:1400,minHeight:280,maxHeight:2000,showCover:true,maxShadowOpacity:.4,flippingTime:800,mobileScrollSupport:false,usePortrait:true,startZIndex:0,autoSize:true,drawShadow:true,swipeDistance:25,clickEventForward:true,useMouseEvents:true,showPageCorners:true});
+// carga de las imagenes (las paginas son imagenes ya recortadas a A4)
+var imgs=SRC.map(function(s){var im=new Image();im.src=s;im.alt='';return im});
+pf.loadFromImages(SRC);
+var bp=document.getElementById('bprev'),bn=document.getElementById('bnext'),pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
+function info(){var n=pf.getCurrentPageIndex(),c=pf.getPageCount();
+  var two=pf.getOrientation()==='landscape'&&n>0&&n<c-1&&(n%2===1);
+  var a=n+1,b=two?n+2:null; pg.textContent=t.page+' '+a+(b?'–'+b:'')+' '+t.of+' '+c;
+  var ls=pf.getOrientation()==='landscape';el.style.transform=ls&&n===0?'translateX(-25%)':ls&&n>=c-1?'translateX(25%)':'none';
+  prev.disabled=bp.disabled=n===0; next.disabled=bn.disabled=n>=c-1||(two&&n+1>=c-1)}
+pf.on('init',function(){document.getElementById('load').style.display='none';info()});
+pf.on('flip',info); pf.on('changeOrientation',info); pf.on('changeState',info);
+setTimeout(function(){document.getElementById('load').style.display='none'},4000);
+prev.onclick=document.getElementById('bprev').onclick=function(){pf.flipPrev()};next.onclick=document.getElementById('bnext').onclick=function(){pf.flipNext()};
+document.getElementById('b-first').onclick=function(){pf.turnToPage(0)};
+document.addEventListener('keydown',function(e){
+  if(zo.classList.contains('on')){if(e.key==='Escape')zclose();if(e.key==='ArrowRight')zstep(1);if(e.key==='ArrowLeft')zstep(-1);return}
+  if(e.key==='ArrowRight')pf.flipNext();else if(e.key==='ArrowLeft')pf.flipPrev();else if(e.key==='Home')pf.turnToPage(0);else if(e.key==='End')pf.turnToPage(PAGES-1)});
+// pantalla completa
+var fb=document.getElementById('b-full');
+function fs(){var d=document,r=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(r.requestFullscreen||r.webkitRequestFullscreen||function(){}).call(r)}}
+fb.onclick=fs; if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){fb.style.display='none'}
+// ampliar: la pagina (o las dos) a tamano grande, con desplazamiento
+var zo=document.getElementById('zoom'),zb=document.getElementById('zbody'),zi=0;
+function zshow(){var c=pf.getPageCount(),two=zi>0&&zi<c-1&&(zi%2===1)&&window.innerWidth>900;zb.className=two?'two':'';zb.innerHTML='';
+  var add=function(i){var im=document.createElement('img');im.src=SRC[i];im.alt=t.page+' '+(i+1);zb.appendChild(im)};add(zi);if(two)add(zi+1);zb.scrollTop=0}
+function zstep(d){var c=pf.getPageCount(),step=(window.innerWidth>900&&zi>0&&zi<c-1&&zi%2===1)?2:1;if(d<0)step=(window.innerWidth>900&&zi>2&&zi%2===1)?2:1;
+  zi=Math.max(0,Math.min(c-1,zi+d*step));if(window.innerWidth>900&&zi>0&&zi%2===0&&zi<c-1)zi-=1;zshow()}
+function zclose(){zo.classList.remove('on')}
+document.getElementById('b-zoom').onclick=function(){zi=pf.getCurrentPageIndex();zo.classList.add('on');zshow()};
+document.getElementById('zp').onclick=function(){zstep(-1)};document.getElementById('zn').onclick=function(){zstep(1)};document.getElementById('zx').onclick=zclose;
+})();
+</script>
+</body>
+</html>

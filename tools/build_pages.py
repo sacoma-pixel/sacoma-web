@@ -12,8 +12,13 @@ import build_embed as be
 LANG=['es','en','de']
 a=argparse.ArgumentParser();a.add_argument('--base',required=True);a.add_argument('--off',action='store_true',help='interruptor: todas las paginas devuelven <!--off--> y eGO muestra su contenido antiguo');n=a.parse_args()
 BASE=n.base.rstrip('/'); DOCS=os.path.join(be.ROOT,'docs')
+import tempfile
+_KEEP=tempfile.mkdtemp()                                    # carpetas de docs/ que no genera este script (newsletter)
+if os.path.isdir(DOCS+'/newsletter'): shutil.copytree(DOCS+'/newsletter',_KEEP+'/newsletter')
 shutil.rmtree(DOCS,ignore_errors=True); os.makedirs(DOCS+'/img'); os.makedirs(DOCS+'/loaders'); os.makedirs(DOCS+'/frag')
 open(DOCS+'/.nojekyll','w').close()
+if os.path.isdir(_KEEP+'/newsletter'): shutil.copytree(_KEEP+'/newsletter',DOCS+'/newsletter')
+if os.path.isdir(be.SITE+'/revista'): shutil.copytree(be.SITE+'/revista',DOCS+'/revista')    # visor de la revista (tools/revista_visor.py)
 for f in os.listdir(be.SITE):
     if f.endswith('.webp'): shutil.copy(os.path.join(be.SITE,f),DOCS+'/img/'+f)
 for f in os.listdir(be.SITE):
