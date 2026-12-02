@@ -13,10 +13,12 @@ elif len(a) == 3 and all(x.startswith("https://") for x in a): poster, desk, mob
 else: sys.exit(__doc__)
 site = pathlib.Path(__file__).resolve().parent.parent / "site"
 pat_poster = re.compile(r'(<section class="vhero">\s*<video[^>]*?poster=")[^"]*(")')
+pat_pre = re.compile(r'(<link rel="preload" as="image" href=")[^"]*(")')
 pat_src = re.compile(r'(innerWidth<=760\)\?")[^"]*(":")[^"]*(")')
 for n in ("inicio-sacoma", "home-sacoma", "startseite-sacoma"):
     p = site / (n + ".html"); s = p.read_text(encoding="utf-8")
     s2, k1 = pat_poster.subn(lambda m: m.group(1) + poster + m.group(2), s)
+    s2 = pat_pre.sub(lambda m: m.group(1) + poster + m.group(2), s2, count=1)
     s2, k2 = pat_src.subn(lambda m: m.group(1) + mob + m.group(2) + desk + m.group(3), s2)
     assert k1 == 1 and k2 == 1, (n, k1, k2)
     if s2 != s: p.write_text(s2, encoding="utf-8")
