@@ -38,3 +38,9 @@ Instrucciones de trabajo: `CLAUDE.md`. Marcha atrás: `RESTAURAR.md`.
 - Un fallo de sintaxis en la configuración de `sch-list.html` desactiva todo el listado sin avisar: validar con JavaScriptCore (`/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc`).
 - Con el navegador oculto, eGO no ejecuta sus scripts de cabecera ni publica: ver `CLAUDE.md` §3.
 - La caché de Pages es de 10 minutos; los cargadores llevan `?v=` solo como ayuda.
+
+## 17/12/2026 — Contenido nativo de respaldo en las zonas (SEO / IA)
+- Hallazgo: el cargador del rediseño va en un script que eGO bloquea hasta aceptar cookies; sin cookies y para los bots de IA las páginas nuevas salían vacías (50 de 78 URLs del sitemap ES).
+- Hecho: las 13 páginas de zona (/zonas + 12) llevan ahora contenido nativo (H1, textos, precios, preguntas frecuentes, enlaces) dentro de la propia página de eGO, en ES/EN/DE, más meta description. Con cookies aceptadas el rediseño lo sustituye. Publicaciones eGO 5996 y 5997.
+- Cómo se genera: `python3 tools/build_nativo.py` (lee `docs/*-sacoma.*.html`, escribe `site/nativo/` y `docs/nativo/`); `build_pages.py` copia `site/nativo`. Cada vez que cambie el texto de una zona, regenerar y volver a cargar el contenido en el editor.
+- Pendiente (mismo método): noticias (hub + 8 + detalle), guias-y-gastos, documentacion-venta, historia, herencia-residentes, pula-golf-inversion, vinyassa-palma y las 13 /detalles-de-la-promocion.
