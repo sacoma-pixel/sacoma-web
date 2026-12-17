@@ -19,6 +19,7 @@ shutil.rmtree(DOCS,ignore_errors=True); os.makedirs(DOCS+'/img'); os.makedirs(DO
 open(DOCS+'/.nojekyll','w').close()
 if os.path.isdir(_KEEP+'/newsletter'): shutil.copytree(_KEEP+'/newsletter',DOCS+'/newsletter')
 if os.path.isdir(be.SITE+'/revista'): shutil.copytree(be.SITE+'/revista',DOCS+'/revista')    # visor de la revista (tools/revista_visor.py)
+if os.path.isdir(be.SITE+'/nativo'): shutil.copytree(be.SITE+'/nativo',DOCS+'/nativo')        # contenido nativo de respaldo (tools/build_nativo.py)
 for f in os.listdir(be.SITE):
     if f.endswith('.webp'): shutil.copy(os.path.join(be.SITE,f),DOCS+'/img/'+f)
 for f in os.listdir(be.SITE):
