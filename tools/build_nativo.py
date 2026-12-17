@@ -26,6 +26,7 @@ STYLE = {
     "h2": "font-size:28px;line-height:1.25;font-weight:500;margin:34px 0 12px;",
     "h3": "font-size:19px;line-height:1.3;font-weight:600;margin:20px 0 6px;",
     "p": "font-size:16px;line-height:1.65;margin:0 0 12px;",
+    "a": "color:#c93631;text-decoration:underline;",
     "ul": "margin:0 0 14px;padding-left:22px;",
     "li": "font-size:16px;line-height:1.6;margin:0 0 6px;",
     "table": "border-collapse:collapse;margin:8px 0 14px;font-size:15px;",
@@ -58,6 +59,11 @@ class Conv(HTMLParser):
             self.out.append(f'<p style="{STYLE["p"]}">')
             self.stack.append((tag, "p"))
             return
+        if tag == "a" and ("btn" in cls.split() or "zg-i" in cls.split()):
+            href = html.escape(a.get("href", ""), quote=True)
+            self.out.append(f'<p style="{STYLE["p"]}"><a href="{href}" style="{STYLE["a"]}">')
+            self.stack.append((tag, "a></p"))
+            return
         if tag in KEEP:
             attr = ""
             if tag == "a" and a.get("href"):
@@ -82,6 +88,8 @@ class Conv(HTMLParser):
                 del self.stack[i:]
                 if emitted == "skip":
                     self.skip -= 1
+                elif emitted == "a></p":
+                    self.out.append("</a></p>")
                 elif emitted:
                     self.out.append(f"</{emitted}>")
                 elif tag in ("b", "i", "span") and not self.skip:
