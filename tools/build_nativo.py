@@ -92,7 +92,7 @@ class Conv(HTMLParser):
                     self.out.append("</a></p>")
                 elif emitted:
                     self.out.append(f"</{emitted}>")
-                elif tag in ("b", "i", "span") and not self.skip:
+                elif tag in ("b", "i", "span", "small", "div", "em", "label", "section", "article", "figure", "figcaption") and not self.skip:
                     self.out.append(" ")   # separa "titulo" e "info" de las tarjetas
                 return
 
@@ -124,6 +124,8 @@ def build(key: str):
     res = {"key": key}
     for lang in ("es", "en", "de"):
         p = DOCS / f"{key}-sacoma.{lang}.html"
+        if not p.exists():
+            p = DOCS / f"{key}.{lang}.html"      # noticias, Pula Golf y Vinyassa no llevan «-sacoma»
         d = p.read_text(encoding="utf-8")
         m = re.search(r"<main.*?</main>", d, re.S)
         if not m:
@@ -140,7 +142,9 @@ def build(key: str):
 
 
 if __name__ == "__main__":
-    keys = sys.argv[1:] or sorted(p.name.split("-sacoma.")[0] for p in DOCS.glob("zona*-sacoma.es.html"))
+    ESTATICAS = ["noticias", "guias-y-gastos", "documentacion-venta", "historia", "herencia-residentes", "pula-golf-inversion", "vinyassa-palma"]
+    keys = sys.argv[1:] or (sorted(p.name.split("-sacoma.")[0] for p in DOCS.glob("zona*-sacoma.es.html"))
+                            + ESTATICAS + sorted(p.name[:-len(".es.html")] for p in DOCS.glob("noticia-*.es.html")))
     for k in keys:
         r = build(k)
         # Control de calidad: el alemán nunca lleva ß
