@@ -29,6 +29,6 @@ JS = ('(function(){var T={es:["¿Una galleta?","Usamos cookies para mejorar su e
  'var k=document.createElement("div");k.className="ck-btns";["#cookieAccept","#cookieDeny","a.cookieOK"].forEach(function(s){var e=b.querySelector(s);if(e)k.appendChild(e)});'
  't.appendChild(k);b.insertBefore(t,b.firstChild);b.insertBefore(i,b.firstChild);b.classList.add("ck-ready")}'
  'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run()})();')
-out = '<style id="ck-css">' + CSS + '</style><script id="ck-js">' + JS + '</script>'
+out = '<style id="ck-css">' + CSS + '</style><script id="ck-js" type="text/plain" data-category="necessary">' + JS + '</script>'
 assert "ß" not in out
 (root / "aviso-cookies.html").write_text(out, encoding="utf-8"); print("OK", len(out), "bytes")
