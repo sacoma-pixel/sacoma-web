@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-18",
+ "source": "listado de https://www.sacoma.es/inmuebles el 2026-12-18: 123 inmuebles (120 en las zonas; fuera: Estellencs, Llucmajor, Sencelles)",
+ "rule": "zona = municipio (Portocolom = zona Portocolom de Felanitx); categorias: Apartamento=apt, Casa+Chalet=house, Finca, Solar Urbano+Suelo Rustico=land, Oficina=office; mediana EUR/m2 = precio / primera superficie que muestra la tarjeta (construida), solo apt y house, redondeada a decenas; desde = precio mas bajo de cualquier inmueble de la zona",
+ "zones": {
+  "sa-coma": {"total": 8, "from": 175000, "rows": [
+   {"cat": "apt", "n": 4, "min": 399000, "max": 645000, "med": 5050},
+   {"cat": "house", "n": 1, "min": 1100000, "max": 1100000, "med": 4030},
+   {"cat": "land", "n": 3, "min": 175000, "max": 370000, "med": null}]},
+  "cala-millor-son-servera": {"total": 6, "from": 150000, "rows": [
+   {"cat": "apt", "n": 3, "min": 200000, "max": 350000, "med": 6270},
+   {"cat": "finca", "n": 1, "min": 1780000, "max": 1780000, "med": null},
+   {"cat": "land", "n": 2, "min": 150000, "max": 474000, "med": null}]},
+  "cala-ratjada-capdepera": {"total": 13, "from": 436000, "rows": [
+   {"cat": "apt", "n": 4, "min": 436000, "max": 597000, "med": 6480},
+   {"cat": "house", "n": 9, "min": 625000, "max": 4500000, "med": 6630}]},
+  "manacor-portocolom": {"total": 24, "from": 295000, "rows": [
+   {"cat": "apt", "n": 23, "min": 295000, "max": 382500, "med": 6200},
+   {"cat": "house", "n": 1, "min": 1750000, "max": 1750000, "med": 7610}]},
+  "manacor": {"total": 24, "from": 151000, "rows": [
+   {"cat": "apt", "n": 1, "min": 474000, "max": 474000, "med": 4990},
+   {"cat": "house", "n": 18, "min": 362000, "max": 3132000, "med": 5040},
+   {"cat": "finca", "n": 2, "min": 1900000, "max": 2950000, "med": null},
+   {"cat": "land", "n": 1, "min": 760000, "max": 760000, "med": null},
+   {"cat": "office", "n": 2, "min": 151000, "max": 189000, "med": null}]},
+  "palma": {"total": 12, "from": 379500, "rows": [
+   {"cat": "apt", "n": 10, "min": 379500, "max": 1343000, "med": 8400},
+   {"cat": "house", "n": 2, "min": 1200000, "max": 4900000, "med": 8420}]},
+  "campos": {"total": 23, "from": 729000, "rows": [
+   {"cat": "apt", "n": 23, "min": 729000, "max": 899000, "med": 7950}]},
+  "santanyi": {"total": 3, "from": 1100000, "rows": [
+   {"cat": "finca", "n": 2, "min": 1100000, "max": 3500000, "med": null},
+   {"cat": "land", "n": 1, "min": 1310000, "max": 1310000, "med": null}]},
+  "arta": {"total": 2, "from": 790000, "rows": [
+   {"cat": "house", "n": 1, "min": 888000, "max": 888000, "med": 5870},
+   {"cat": "land", "n": 1, "min": 790000, "max": 790000, "med": null}]},
+  "calvia": {"total": 3, "from": 1690000, "rows": [
+   {"cat": "house", "n": 3, "min": 1690000, "max": 2250000, "med": 11540}]},
+  "ses-salines": {"total": 2, "from": 690000, "rows": [
+   {"cat": "apt", "n": 2, "min": 690000, "max": 995000, "med": 6820}]}
+ }
+}
