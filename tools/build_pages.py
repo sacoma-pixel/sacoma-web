@@ -47,9 +47,11 @@ for name,val in sorted(be.FILES.items()):
     for u in un: unm.setdefault(u,[]).append(name)
 for key in be.PAGES:
     if key in __import__('mapa').EXTERNAS: continue
-    js=('<script>(function(){var d=document.documentElement,l=/^\\/en-gb\\//.test(location.pathname)?"en":/^\\/de-de\\//.test(location.pathname)?"de":"es",t0=setTimeout(function(){d.style.visibility=""},5000);'
+    js=('<script type="text/plain" data-category="necessary">(function(){var d=document.documentElement,l=/^\\/en-gb\\//.test(location.pathname)?"en":/^\\/de-de\\//.test(location.pathname)?"de":"es",t0=setTimeout(function(){d.style.visibility=""},5000);'
         'd.style.visibility="hidden";'
-        'fetch("%s/%s."+l+".html",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf("<!--off-->")===0||t.length<2000)throw 0;clearTimeout(t0);document.open();document.write(t);document.close()})'
+        'fetch("%s/%s."+l+".html",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf("<!--off-->")===0||t.length<2000)throw 0;clearTimeout(t0);var bn=document.querySelector(".cookieDisclaimer"),cs=document.getElementById("ck-css"),bh=(cs?cs.outerHTML:"")+(bn?bn.outerHTML:"");document.open();document.write(t);document.close();'
+        'if(bn){var w=document.createElement("div");w.innerHTML=bh+"<style id=\\"ck-show\\">.cookieDisclaimer.isVisible{display:block!important;visibility:visible!important;opacity:1!important}</style>";'
+        'while(w.firstChild)(w.firstChild.tagName==="STYLE"?document.head:document.body).appendChild(w.firstChild);try{WebApp.CookieDisclaimer.check()}catch(e){}}})'
         '.catch(function(){clearTimeout(t0);d.style.visibility=""})})();</script>')%(BASE,key)
     open('%s/loaders/%s.txt'%(DOCS,key),'w').write(js+'\n')
 if n.off:

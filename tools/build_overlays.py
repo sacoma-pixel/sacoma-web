@@ -29,7 +29,7 @@ for f in ('sch-menu.html','sch-list.html','sch-detail.html'):
     print(f,len(doc)//1024,'KB','v='+h,'| nombres sin traducir:',left[:5])
 PRE='<style id="sx-pre">html{background:#fff}html.sx-js body{opacity:0!important}html:not(.sx-js) body{opacity:0;animation:sxa 0s linear 3s forwards}@keyframes sxa{to{opacity:1}}</style><style id="sx-pre2">body:not(.sl-on):not(.sd-on) #siteSections>.siteSection:not(.header):has(.PropertyBasicList,.DevelopmentBasicPanel,.PropertyBasicDetail,.DevelopmentBasicDetail){visibility:hidden}html:not(.sx-js) body:not(.sl-on):not(.sd-on) #siteSections>.siteSection:not(.header):has(.PropertyBasicList,.DevelopmentBasicPanel,.PropertyBasicDetail,.DevelopmentBasicDetail){animation:sxb 0s linear 3s forwards}@keyframes sxb{to{visibility:visible}}</style><style id="sx-foot">html.sx-js #siteSections>.siteSection:has(footer),html.sx-js #siteSections>.CopyrightSection{display:none!important}</style><style id="sch-pre">#p1152870110610212{visibility:hidden}html:not(.sx-js) #p1152870110610212{animation:sxd 0s linear 3s forwards}@keyframes sxd{to{visibility:visible}}</style>'
 PRE_L='<style id="sl-pre">#siteSections>.siteSection:not(.header):has(~ .siteSection .PropertyBasicList),#siteSections>.siteSection:not(.header):has(~ .siteSection .DevelopmentBasicPanel){visibility:hidden}html:not(.sx-js) #siteSections>.siteSection:not(.header):has(~ .siteSection .PropertyBasicList),html:not(.sx-js) #siteSections>.siteSection:not(.header):has(~ .siteSection .DevelopmentBasicPanel){animation:sxe 0s linear 3s forwards}@keyframes sxe{to{visibility:visible}}</style>'
-JS=('<script>(function(){document.documentElement.classList.add("sx-js");var iv,B="%s";function rm(id){var p=document.getElementById(id);if(p&&p.parentNode)p.parentNode.removeChild(p)}'
+JS=('<script type="text/plain" data-category="necessary">(function(){document.documentElement.classList.add("sx-js");var iv,B="%s";function rm(id){var p=document.getElementById(id);if(p&&p.parentNode)p.parentNode.removeChild(p)}'
  'function done(){clearInterval(iv);rm("sx-pre")}function fail(){["sx-pre","sx-pre2","sx-foot","sch-pre","sl-pre"].forEach(rm)}'
  'setTimeout(done,1500);setTimeout(function(){rm("sx-pre2")},5000);iv=setInterval(function(){if(document.querySelector(".sch"))done()},30);'
  'function load(u,ok,bad){var x=new XMLHttpRequest();x.open("GET",u,true);x.onload=function(){if(x.status!==200||x.responseText.indexOf("<!--off-->")===0)return bad&&bad();var t=document.createElement("div");t.innerHTML=x.responseText;'
@@ -39,7 +39,7 @@ JS=('<script>(function(){document.documentElement.classList.add("sx-js");var iv,
 # interceptor de datos de eGO para los listados (agrupado por promocion + paginacion de sch-list.html):
 # marca __slFull/__slCol, captura la respuesta XHR de v1/Properties (cadena JSON) y avisa con el evento 'slprops'.
 # Respaldo: si a los 4,5 s no hay datos, fuerza a eGO a repetir la peticion (cambia el orden y lo devuelve).
-HOOK=('<script>(function(){window.__slFull=1;window.__slCol=1;var o=XMLHttpRequest.prototype.open,s=XMLHttpRequest.prototype.send;'
+HOOK=('<script type="text/plain" data-category="necessary">(function(){window.__slFull=1;window.__slCol=1;var o=XMLHttpRequest.prototype.open,s=XMLHttpRequest.prototype.send;'
  'XMLHttpRequest.prototype.open=function(m,u){this.__su=u;return o.apply(this,arguments)};'
  'XMLHttpRequest.prototype.send=function(){var x=this;x.addEventListener("load",function(){try{var u=x.__su||"";'
  'if(/v1\\/Properties\\?/.test(u)&&/[?&]restparams=/.test(u)&&!/[?&]partialurl=/.test(u)){var j=x.response;if(typeof j==="string")j=JSON.parse(j);'
@@ -51,7 +51,7 @@ ficha=PRE+JS%(BASE,out['sch-menu.html#'],'load(B+"/sch-detail.html?v=%s");'%out[
 # detalle de noticia: id -> pagina nativa nueva
 M={'27370':'noticia-profesionalidad-y-transparencia-en-las-transacciones-inmobiliarias','24272':'noticia-golpes-contra-la-ela-en-pula','24270':'noticia-gran-noticia','24251':'noticia-profesional-honesto-y-eficiente','24245':'noticia-arte-golf-y-una-habilidad-especial-para-las-propiedades-inmobiliarias','24183':'noticia-battle-of-stars-2023-torneo-de-golf-benefico-lucha-contra-la-ela','24244':'noticia-ibgolfcom-entrevista-rainer-alcon-ceo-inmobiliaria-sa-coma','24202':'noticia-altmann-reiner-inmobiliaria'}
 MM={i:list(mapa.PAGES[k]) for i,k in M.items()}
-noticia='<script>(function(){var M=%s,p=location.pathname.toLowerCase(),id=(p.match(/\\/(\\d+)\\/?$/)||[])[1],i=p.indexOf("/en-gb")===0?1:p.indexOf("/de-de")===0?2:0,N=["/noticias","/en-gb/news","/de-de/news"];location.replace(id&&M[id]?M[id][i]:N[i])})();</script>'%json.dumps(MM,separators=(',',':'))
+noticia='<script type="text/plain" data-category="necessary">(function(){var M=%s,p=location.pathname.toLowerCase(),id=(p.match(/\\/(\\d+)\\/?$/)||[])[1],i=p.indexOf("/en-gb")===0?1:p.indexOf("/de-de")===0?2:0,N=["/noticias","/en-gb/news","/de-de/news"];location.replace(id&&M[id]?M[id][i]:N[i])})();</script>'%json.dumps(MM,separators=(',',':'))
 for nm,txt in (('_listado',listado),('_ficha',ficha),('_noticia-detalle',noticia)):
     open(os.path.join(DOCS,'loaders',nm+'.txt'),'w',encoding='utf-8').write(txt+'\n'); print(nm,len(txt),'bytes')
 
