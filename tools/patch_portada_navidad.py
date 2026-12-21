@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Portada de Navidad (ES inicio, EN home, DE startseite): pone el video de felicitacion (16:9, arbol a la izquierda y textos a la derecha)
+y ajusta la portada para que se vea ENTERO en cualquier pantalla: proporcion 16:9 a todo el ancho, limitada a la altura de la ventana, recorte solo
+vertical y minimo. Mientras dure, se ocultan el titulo central de Vinyassa, su enlace y el titular visible (este queda solo para lectores de pantalla y buscadores).
+Uso:  python3 tools/patch_portada_navidad.py POSTER_URL MP4_ESCRITORIO_URL MP4_MOVIL_URL     (poner)
+      python3 tools/patch_portada_navidad.py --quitar                                         (vuelve a la intro; URLs en tools/data/video-portada-intro.txt)
+Idempotente. Despues: python3 tools/build_pages.py --base https://sacoma-pixel.github.io/sacoma-web, commit de las rutas concretas y push."""
+import re, sys, pathlib, subprocess
+T = pathlib.Path(__file__).resolve().parent
+site = T.parent / "site"
+CSS = ('<style id="xmas">section.vhero{min-height:0!important;height:auto!important;width:100%!important;aspect-ratio:16/9!important;'
+       'max-height:calc(100vh - 84px)!important;max-height:calc(100svh - 84px)!important;padding:0!important}'
+       'section.vhero video{object-fit:cover!important;object-position:50% 30%!important}'
+       'section.vhero .hero-center,section.vhero .hero-link{display:none!important}'
+       'section.vhero .hero-title{position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}</style>')
+a = sys.argv[1:]
+if a == ["--quitar"]:
+    hon = False
+    d = (T / "data" / "video-portada-intro.txt").read_text(encoding="utf-8")
+    urls = [re.search(k + r"\s*: (https://\S+)", d).group(1) for k in ("poster", "escrit.", "movil")]
+elif len(a) == 3 and all(x.startswith("https://") for x in a):
+    hon = True; urls = a
+else:
+    sys.exit(__doc__)
+subprocess.run([sys.executable, str(T / "patch_intro_video.py"), *urls], check=True)
+for n in ("inicio-sacoma", "home-sacoma", "startseite-sacoma"):
+    p = site / (n + ".html"); s = p.read_text(encoding="utf-8")
+    s = re.sub(r'<style id="xmas">.*?</style>', "", s, flags=re.S)
+    if hon: s = s.replace("</head>", CSS + "</head>", 1)
+    p.write_text(s, encoding="utf-8"); print(n, "navidad" if hon else "intro")

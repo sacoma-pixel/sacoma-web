@@ -1,0 +1,5 @@
+Video de portada anterior a la felicitacion de Navidad: la intro de Sa Coma (20 s). NO borrar de la biblioteca de medios de eGO.
+Para volver a ponerla: python3 tools/patch_portada_navidad.py --quitar
+poster : https://media.egorealestate.com/ORIGINAL/2ca4/a9267691-fbe2-4170-81fd-c3fda8df2ca4.jpg
+movil  : https://media.egorealestate.com/ORIGINAL/3ba0/b9734b3a-b41c-49be-8587-80e23cb23ba0.mp4
+escrit.: https://media.egorealestate.com/ORIGINAL/39b9/a3482f3c-9d0b-4323-8cbf-98ea326b39b9.mp4
