@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Portada de Navidad (ES inicio, EN home, DE startseite): pone el video de felicitacion (16:9, arbol a la izquierda y textos a la derecha)
 y ajusta la portada para que se vea ENTERO en cualquier pantalla: proporcion 16:9 a todo el ancho, limitada a la altura de la ventana, recorte solo
-vertical y minimo. Mientras dure, se ocultan el titulo central de Vinyassa, su enlace y el titular visible (este queda solo para lectores de pantalla y buscadores).
+vertical y minimo. Mientras dure, se oculta el titulo central 'Vinyassa Collection Palma' (se pisaba con el texto del video); el titular de abajo y el enlace a Vinyassa se quedan como estaban.
 Uso:  python3 tools/patch_portada_navidad.py POSTER_URL MP4_ESCRITORIO_URL MP4_MOVIL_URL     (poner)
       python3 tools/patch_portada_navidad.py --quitar                                         (vuelve a la intro; URLs en tools/data/video-portada-intro.txt)
 Idempotente. Despues: python3 tools/build_pages.py --base https://sacoma-pixel.github.io/sacoma-web, commit de las rutas concretas y push."""
@@ -11,8 +11,7 @@ site = T.parent / "site"
 CSS = ('<style id="xmas">section.vhero{min-height:0!important;height:auto!important;width:100%!important;aspect-ratio:16/9!important;'
        'max-height:calc(100vh - 84px)!important;max-height:calc(100svh - 84px)!important;padding:0!important}'
        'section.vhero video{object-fit:cover!important;object-position:50% 30%!important}'
-       'section.vhero .hero-center,section.vhero .hero-link{display:none!important}'
-       'section.vhero .hero-title{position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}</style>')
+       'section.vhero .hero-center{display:none!important}</style>')
 a = sys.argv[1:]
 if a == ["--quitar"]:
     hon = False
