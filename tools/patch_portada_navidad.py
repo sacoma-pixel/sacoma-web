@@ -22,6 +22,8 @@ elif len(a) == 3 and all(x.startswith("https://") for x in a):
 else:
     sys.exit(__doc__)
 subprocess.run([sys.executable, str(T / "patch_intro_video.py"), *urls], check=True)
+# red de seguridad del video: si el movil bloquea la reproduccion automatica pasa a una imagen animada (solo la de Navidad; con --quitar se desactiva hasta tener una de la intro)
+subprocess.run([sys.executable, str(T / "patch_video_bucle.py"), "https://www.sacoma.es/navidad-bucle.webp" if hon else "none"], check=True)
 for n in ("inicio-sacoma", "home-sacoma", "startseite-sacoma"):
     p = site / (n + ".html"); s = p.read_text(encoding="utf-8")
     s = re.sub(r'<style id="xmas">.*?</style>', "", s, flags=re.S)
