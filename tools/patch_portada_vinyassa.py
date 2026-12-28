@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pone 'Vinyassa Collection Palma' centrado sobre el video de la portada (ES inicio, EN home, DE startseite).
-Mismo estilo que el titular (.hero-title h1) pero mas pequeno y centrado. En movil (<=760 px) la portada se ve a ancho completo (16:9). La frase 38 años bajo los botones va en naranja, mayusculas, estilo eyebrow. Toda la portada es un enlace a la pagina de Vinyassa (ES/EN/DE). Idempotente.
+Mismo estilo que el titular (.hero-title h1) pero mas pequeno y centrado. En movil (<=760 px) la portada se ve a ancho completo (16:9). La frase 38 años bajo los botones va en naranja, mayusculas, estilo eyebrow. La portada YA NO es un enlace a Vinyassa (quitado 2026-12-28 a peticion del propietario); si queda el enlace antiguo, se elimina. Idempotente.
 Uso: python3 tools/patch_portada_vinyassa.py        (poner)   |   --quitar"""
 import sys, pathlib
 CSS = ('.hero-center{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:0 max(var(--gutter,24px),16px);pointer-events:none}'
@@ -33,6 +33,6 @@ for n in ("inicio-sacoma", "home-sacoma", "startseite-sacoma"):
     s = s.replace(sub(n), "").replace(GRADCSS, "").replace(LEADCSS, "").replace(LEADCSS_ANTIGUO, "").replace(SUBCSS, "").replace(link(n), "").replace(LINKCSS, "").replace(CSS + MOVIL, "").replace(CSS + MOVIL_ANTIGUO, "").replace(CSS, "").replace(HTML, "").replace(HTML_ANTIGUO, "")
     if not quitar:
         assert s.count(ANCLA_CSS) == 1 and s.count(ANCLA_HTML) == 1, n
-        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL + LINKCSS + LEADCSS)
-        s = s.replace(ANCLA_HTML, "</h1></div>" + HTML + link(n) + "\n  </section>\n  <section class=\"hero-note\">")
+        s = s.replace(ANCLA_CSS, ANCLA_CSS + CSS + MOVIL + LEADCSS)
+        s = s.replace(ANCLA_HTML, "</h1></div>" + HTML + "\n  </section>\n  <section class=\"hero-note\">")
     p.write_text(s, encoding="utf-8"); print(n, "quitado" if quitar else "OK")
