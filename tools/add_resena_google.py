@@ -6,7 +6,7 @@ Texto ES = el de Google (original o su traduccion al espanol); EN/DE traducidos;
 import re, base64, pathlib
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
 REVIEWS = [  # de la mas nueva a la mas antigua
- {"nombre": "Marisa Reyes Duran", "letra": "M", "color": "#2e7d6f",   # Google: 5 estrellas, "hace 5 dias" el 30/12/2026; original en catalan, texto ES = traduccion de Google
+ {"nombre": "Marisa Reyes Duran", "letra": "M", "color": "#2e7d6f", "foto": "https://www.sacoma.es/avatar-marisa-reyes.webp",   # foto recortada de la captura del propietario (30/12/2026); site/avatar-marisa-reyes.webp   # Google: 5 estrellas, "hace 5 dias" el 30/12/2026; original en catalan, texto ES = traduccion de Google
   "texto": {
    "es": "Cinco estrellas quedan cortas para valorar a este gran equipo de profesionales. Me he sentido escuchada, asesorada y acompañada en todo momento. Su profesionalidad es indiscutible, pero su calidad humana es lo que realmente marca la diferencia. ¡Gracias a todo el equipo por hacer tan fácil lo que no siempre lo es!",
    "en": "Five stars fall short of rating this great team of professionals. I felt listened to, advised and supported every step of the way. Their professionalism is beyond question, but their human quality is what truly makes the difference. Thank you to the whole team for making so easy what is not always easy!",
@@ -31,7 +31,14 @@ for n, (lang, home) in FILES.items():
     for rv in reversed(REVIEWS):                       # la mas antigua primero, para que la mas nueva acabe arriba
         s0 = p.read_text(encoding="utf-8") if cambios else s
         s = s0
-        if rv["nombre"] in s: continue
+        if rv["nombre"] in s:
+            # ya esta: si ahora tiene foto y la tarjeta aun lleva la inicial (svg), se cambia solo la imagen
+            if rv.get("foto"):
+                m = re.search(r'(<figure class="tcard"><header><img src=")(data:image/svg\+xml[^"]*)(" alt="' + re.escape(rv["nombre"]) + '")', s)
+                if m:
+                    s = s[:m.start(2)] + rv["foto"] + s[m.end(2):]; p.write_text(s, encoding="utf-8"); cambios += 1
+                    print(n, "foto puesta a:", rv["nombre"])
+            continue
         if home:
             a = s.index('<div class="ttrack" id="ttrack">') + len('<div class="ttrack" id="ttrack">')
             b = s.index('</figure></div>', [m.end() for m in CARD_RE.finditer(s, a)][-1] - len('</figure>')) + len('</figure></div>')
@@ -39,7 +46,7 @@ for n, (lang, home) in FILES.items():
         else:
             a = s.index('<div class="rgrid" id="rgrid">') + len('<div class="rgrid" id="rgrid">'); cards = None
         first = CARD_RE.search(s, a).group(0)
-        new = re.sub(r'src="[^"]*"', 'src="' + avatar(rv["letra"], rv["color"]) + '"', first, count=1)
+        new = re.sub(r'src="[^"]*"', 'src="' + (rv.get("foto") or avatar(rv["letra"], rv["color"])) + '"', first, count=1)
         new = re.sub(r'alt="[^"]*"', 'alt="' + rv["nombre"] + '"', new, count=1)
         new = re.sub(r'<b>[^<]*</b>', '<b>' + rv["nombre"] + '</b>', new, count=1)
         new = re.sub(r'<p>.*?</p>', lambda m: '<p>“' + rv["texto"][lang] + '”</p>', new, count=1, flags=re.S)
