@@ -11,7 +11,8 @@ site = T.parent / "site"
 CSS = ('<style id="xmas">section.vhero{min-height:0!important;height:auto!important;width:100%!important;aspect-ratio:16/9!important;'
        'max-height:calc(100vh - 84px)!important;max-height:calc(100svh - 84px)!important;padding:0!important}'
        'section.vhero video{object-fit:cover!important;object-position:50% 30%!important}'
-       'section.vhero .hero-center{display:none!important}</style>')
+       'section.vhero .hero-center{display:none!important}'
+       'section.vhero .hero-title{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;padding:0!important;margin:-1px!important}</style>')
 a = sys.argv[1:]
 if a == ["--quitar"]:
     hon = False
